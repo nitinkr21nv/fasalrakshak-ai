@@ -28,6 +28,11 @@ export interface ModelLoadProgress {
 let cachedSessionPromise: Promise<{ ort: typeof OrtTypes; session: OrtTypes.InferenceSession }> | null =
   null;
 
+export async function isModelCachedLocally(): Promise<boolean> {
+  const cached = await getCachedModelBytes();
+  return cached !== null;
+}
+
 async function getCachedModelBytes(): Promise<ArrayBuffer | null> {
   try {
     const db = await openDB(MODEL_DB_NAME, 1, {

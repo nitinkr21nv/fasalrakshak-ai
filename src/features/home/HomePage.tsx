@@ -119,13 +119,13 @@ export function HomePage() {
           <div className="lg:col-span-5">
             <figure className="overflow-hidden rounded-xl border border-[#D5DEC6] bg-white">
               <img
-                src="/images/bihar-gaya-field.webp"
-                alt="Cultivated agricultural fields in Gaya district, Bihar"
-                className="h-72 w-full object-cover sm:h-88"
+                src="/images/indian-farmer-paddy.webp"
+                alt="Indian farmers tending green paddy crops in the field"
+                className="h-72 w-full object-cover object-bottom sm:h-88"
               />
               <figcaption className="flex items-center justify-between border-t border-[#D5DEC6] px-4 py-3 text-xs text-[#202820]/75">
-                <span>Cultivated farmland in Gaya, Bihar</span>
-                <span className="font-medium text-[#183B29]">38 Districts Covered</span>
+                <span>Farmers inspecting paddy crops in the field</span>
+                <span className="font-medium text-[#183B29]">38 Bihar Districts</span>
               </figcaption>
             </figure>
           </div>

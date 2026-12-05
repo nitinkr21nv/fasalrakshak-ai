@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /shopkeeper
+Disallow: /recovery
+Disallow: /login
+Disallow: /signup

@@ -1,27 +1,37 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Buildings, MapPin } from '@phosphor-icons/react';
-import { BIHAR_DISTRICTS, BIHAR_KVK_CENTERS } from '../../data/biharDistricts';
+import { ArrowSquareOut, Buildings, MapPin } from '@phosphor-icons/react';
+import {
+  BIHAR_DISTRICTS,
+  BIHAR_KVK_CENTERS,
+  findNearestKvk,
+  getDistrictUniversityInfo,
+} from '../../data/biharDistricts';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
 export function ExpertsPage() {
-  usePageMeta('Bihar KVK Clinics', 'Locate district Krishi Vigyan Kendras (KVKs) under BAU Sabour and RPCAU Pusa across Bihar.');
+  usePageMeta(
+    'Bihar KVK Clinics',
+    'Locate district Krishi Vigyan Kendras (KVKs) across all 38 Bihar districts under BAU Sabour and RPCAU Pusa.',
+  );
   const [params] = useSearchParams();
   const [district, setDistrict] = useState(params.get('district') || 'Patna');
+  const nearestHub = findNearestKvk(district);
+  const uniInfo = getDistrictUniversityInfo(district);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
       <div className="flex flex-col gap-4 border-b border-[#D5DEC6] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-            Institutional Plant Clinics
+            Institutional Plant Clinics · All 38 Bihar Districts
           </p>
           <h1 className="mt-1 text-3xl font-bold text-[#183B29]">
             Bihar Krishi Vigyan Kendras (KVKs)
           </h1>
           <p className="mt-1 text-sm text-[#202820]/80">
             Verify uncertain AI screenings, soil health cards, and viral/wilt symptoms directly
-            with BAU Sabour and RPCAU Pusa scientists.
+            with BAU Sabour, RPCAU Pusa, and ICAR district KVK scientists.
           </p>
         </div>
 
@@ -39,9 +49,46 @@ export function ExpertsPage() {
         </select>
       </div>
 
+      {/* Selected District 38-District Coverage Card */}
+      <section className="rounded-xl border border-[#183B29] bg-white p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#647D42]">
+              {district} District Advisory Jurisdiction
+            </div>
+            <h2 className="mt-1 text-lg font-bold text-[#183B29]">{uniInfo.university}</h2>
+            <p className="mt-1 text-xs text-[#202820]/80">
+              Nearest verified regional clinic in our directory: <strong>{nearestHub.name}</strong>{' '}
+              ({nearestHub.address})
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={uniInfo.portalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#183B29] px-3.5 py-2 text-xs font-semibold text-[#F7F5EC]"
+            >
+              <span>University Portal</span>
+              <ArrowSquareOut size={14} />
+            </a>
+            <a
+              href={uniInfo.kvkPortalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#D5DEC6] bg-[#F7F5EC] px-3.5 py-2 text-xs font-semibold text-[#183B29]"
+            >
+              <span>Official ICAR KVK Portal</span>
+              <ArrowSquareOut size={14} />
+            </a>
+          </div>
+        </div>
+      </section>
+
       <div className="grid gap-5 md:grid-cols-2">
         {BIHAR_KVK_CENTERS.map((kvk) => {
-          const isMatch = kvk.district.toLowerCase() === district.toLowerCase();
+          const isMatch =
+            kvk.district.toLowerCase() === district.toLowerCase() || kvk.id === nearestHub.id;
           return (
             <article
               key={kvk.id}
@@ -56,7 +103,7 @@ export function ExpertsPage() {
                 </div>
                 {isMatch && (
                   <span className="rounded bg-[#DDE8C9] px-2.5 py-0.5 text-xs font-semibold text-[#183B29]">
-                    Selected District
+                    Recommended Hub
                   </span>
                 )}
               </div>

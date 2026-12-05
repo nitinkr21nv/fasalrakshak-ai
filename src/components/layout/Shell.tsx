@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { List, SignOut, UserCircle, X } from '@phosphor-icons/react';
+import { CellSignalLow, List, SignOut, UserCircle, WifiHigh, WifiSlash, X } from '@phosphor-icons/react';
 import { BrandMark } from '../ui/BrandMark';
 import { useAuth } from '../../features/auth/AuthContext';
+import { useNetworkAndData } from '../../hooks/useNetworkAndData';
 
 const PUBLIC_NAV = [
   { to: '/diagnose', label: 'Crop Doctor' },
@@ -16,6 +17,7 @@ const PUBLIC_NAV = [
 export function Shell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, profile, signOut } = useAuth();
+  const { isOnline, lowDataMode, toggleLowDataMode } = useNetworkAndData();
   const navigate = useNavigate();
 
   const dashboardPath = profile?.role === 'shopkeeper' ? '/shopkeeper' : '/dashboard';
@@ -65,6 +67,31 @@ export function Shell() {
           </nav>
 
           <div className="hidden items-center gap-2.5 lg:flex">
+            <span
+              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold ${
+                isOnline
+                  ? 'bg-[#DDE8C9]/70 text-[#183B29]'
+                  : 'bg-amber-100 text-amber-950'
+              }`}
+              title={isOnline ? 'Connected' : 'Offline mode active'}
+            >
+              {isOnline ? <WifiHigh size={14} /> : <WifiSlash size={14} />}
+              <span>{isOnline ? 'Online' : 'Offline'}</span>
+            </span>
+            <button
+              type="button"
+              onClick={toggleLowDataMode}
+              aria-pressed={lowDataMode}
+              title="Toggle low-data mode to guard large model downloads"
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                lowDataMode
+                  ? 'border-[#183B29] bg-[#183B29] text-[#F7F5EC]'
+                  : 'border-[#D5DEC6] bg-white text-[#202820]'
+              }`}
+            >
+              <CellSignalLow size={14} />
+              <span>{lowDataMode ? 'Low-Data On' : 'Low-Data'}</span>
+            </button>
             {user ? (
               <>
                 <Link
@@ -134,6 +161,18 @@ export function Shell() {
                 </NavLink>
               ))}
               <div className="my-2 border-t border-[#D5DEC6]" />
+              <div className="flex items-center justify-between px-3.5 py-2 text-xs">
+                <span className="font-semibold text-[#183B29]">
+                  {isOnline ? 'Network: Online' : 'Network: Offline'}
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleLowDataMode}
+                  className="rounded border border-[#D5DEC6] bg-white px-2.5 py-1 font-semibold text-[#183B29] cursor-pointer"
+                >
+                  {lowDataMode ? 'Low-Data: On' : 'Low-Data: Off'}
+                </button>
+              </div>
               {user ? (
                 <>
                   <Link

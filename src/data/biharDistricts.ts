@@ -121,6 +121,41 @@ export const BIHAR_KVK_CENTERS: readonly KvkCenter[] = [
   },
 ] as const;
 
+export function getDistrictUniversityInfo(district: string): {
+  university: string;
+  portalUrl: string;
+  kvkPortalUrl: string;
+} {
+  const rpcauDistricts = new Set([
+    'darbhanga',
+    'east champaran',
+    'gopalganj',
+    'madhubani',
+    'muzaffarpur',
+    'samastipur',
+    'saran',
+    'sheohar',
+    'sitamarhi',
+    'siwan',
+    'vaishali',
+    'west champaran',
+    'begusarai',
+    'khagaria',
+  ]);
+  if (rpcauDistricts.has(district.trim().toLowerCase())) {
+    return {
+      university: 'Dr. Rajendra Prasad Central Agricultural University (RPCAU), Pusa',
+      portalUrl: 'https://www.rpcau.ac.in/',
+      kvkPortalUrl: 'https://kvk.icar.gov.in/',
+    };
+  }
+  return {
+    university: 'Bihar Agricultural University (BAU), Sabour',
+    portalUrl: 'https://bausabour.ac.in/',
+    kvkPortalUrl: 'https://kvk.icar.gov.in/',
+  };
+}
+
 export function findNearestKvk(district: string): KvkCenter {
   const exact = BIHAR_KVK_CENTERS.find(
     (kvk) => kvk.district.toLowerCase() === district.trim().toLowerCase(),

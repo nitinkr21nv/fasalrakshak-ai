@@ -13,6 +13,8 @@ import {
   MapPin,
   PhoneCall,
   ShieldWarning,
+  SpeakerHigh,
+  SpeakerSlash,
   SpinnerGap,
   Storefront,
   Trash,
@@ -29,6 +31,7 @@ import {
 } from '../../services/ai/calibration';
 import { InvalidImageError } from '../../services/ai/preprocess';
 import {
+  isModelCachedLocally,
   screenPlantPhotos,
   screenSinglePhoto,
   type ModelLoadProgress,
@@ -41,6 +44,7 @@ import {
 } from '../../services/storage/localReports';
 import { saveCropReport } from '../../services/database/records';
 import { useAuth } from '../auth/AuthContext';
+import { useNetworkAndData } from '../../hooks/useNetworkAndData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type {
   FarmerFieldContext,
@@ -128,6 +132,11 @@ export function DiagnosePage() {
   const [savingCloud, setSavingCloud] = useState<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [showTechDetails, setShowTechDetails] = useState<boolean>(false);
+  const [modelCached, setModelCached] = useState<boolean>(false);
+  const [allowLowDataDownload, setAllowLowDataDownload] = useState<boolean>(false);
+  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+
+  const { isOnline, lowDataMode } = useNetworkAndData();
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,11 +153,15 @@ export function DiagnosePage() {
     listGuestReports()
       .then(setSavedHistory)
       .catch(() => setSavedHistory([]));
+    isModelCachedLocally().then(setModelCached).catch(() => {});
   }, []);
 
   useEffect(() => {
     return () => {
       images.forEach((img) => URL.revokeObjectURL(img.previewUrl));
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -293,10 +306,25 @@ export function DiagnosePage() {
       return;
     }
 
+    if (!modelCached && !isOnline) {
+      setErrorMsg(
+        'You are offline and the 19.5 MB AI model is not cached yet. Connect once to download it, or choose an advisory-only crop.',
+      );
+      return;
+    }
+
+    if (!modelCached && lowDataMode && !allowLowDataDownload) {
+      setErrorMsg(
+        'Low-Data Mode is active. The first AI scan downloads 19.5 MB once and caches it offline. Check "Allow 19.5 MB first download" below to proceed.',
+      );
+      return;
+    }
+
     setIsRunning(true);
     try {
       if (mode === 'single') {
         const res = await screenSinglePhoto(images[0]!.file, setModelProgress);
+        setModelCached(true);
         setSingleResult(res);
         setPlantResult(null);
         setHasScreened(true);
@@ -311,6 +339,7 @@ export function DiagnosePage() {
           images.map((i) => i.file),
           setModelProgress,
         );
+        setModelCached(true);
         setPlantResult(res);
         setSingleResult(res.photos[0] ?? null);
         setHasScreened(true);
@@ -759,6 +788,33 @@ export function DiagnosePage() {
             </div>
           )}
 
+          {!modelCached && isAiSupported && (
+            <div className="rounded-xl border border-[#D5DEC6] bg-white p-3.5 text-xs text-[#202820]">
+              <div className="font-semibold text-[#183B29]">
+                First-time offline model download (~19.5 MB)
+              </div>
+              <p className="mt-1 text-[#202820]/75">
+                Weights download once to browser storage so future screenings work offline.
+              </p>
+              {lowDataMode && (
+                <label className="mt-2 flex items-center gap-2 font-semibold text-[#183B29]">
+                  <input
+                    type="checkbox"
+                    checked={allowLowDataDownload}
+                    onChange={(e) => setAllowLowDataDownload(e.target.checked)}
+                  />
+                  <span>Allow 19.5 MB first download while Low-Data Mode is active</span>
+                </label>
+              )}
+            </div>
+          )}
+
+          {modelCached && isAiSupported && (
+            <div className="rounded-xl border border-[#D5DEC6] bg-[#DDE8C9]/50 px-3.5 py-2 text-xs font-semibold text-[#183B29]">
+              Offline AI ready: ONNX model weights are cached inside your browser.
+            </div>
+          )}
+
           <button
             type="button"
             disabled={isRunning}
@@ -1011,13 +1067,47 @@ export function DiagnosePage() {
 
               {/* Step 5: Personalized Report & Action Bar */}
               <section className="rounded-xl border border-[#D5DEC6] bg-white p-6 space-y-5">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono-data shrink-0 whitespace-nowrap rounded bg-[#DDE8C9] px-2 py-0.5 text-xs font-semibold text-[#183B29]">
-                    Step 5
-                  </span>
-                  <h3 className="text-lg font-bold text-[#183B29]">
-                    Personalized report and safe next actions
-                  </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono-data shrink-0 whitespace-nowrap rounded bg-[#DDE8C9] px-2 py-0.5 text-xs font-semibold text-[#183B29]">
+                      Step 5
+                    </span>
+                    <h3 className="text-lg font-bold text-[#183B29]">
+                      Personalized report and safe next actions
+                    </h3>
+                  </div>
+
+                  {typeof window !== 'undefined' && 'speechSynthesis' in window && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isSpeaking) {
+                          window.speechSynthesis.cancel();
+                          setIsSpeaking(false);
+                          return;
+                        }
+                        const speechText = [
+                          recommendation.headline,
+                          recommendation.interpretation,
+                          'Immediate actions:',
+                          ...recommendation.immediateActions,
+                          ...recommendation.safetyWarnings,
+                        ].join('. ');
+                        const utterance = new SpeechSynthesisUtterance(speechText);
+                        utterance.lang = 'en-IN';
+                        utterance.rate = 0.95;
+                        utterance.onend = () => setIsSpeaking(false);
+                        utterance.onerror = () => setIsSpeaking(false);
+                        window.speechSynthesis.cancel();
+                        setIsSpeaking(true);
+                        window.speechSynthesis.speak(utterance);
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#D5DEC6] bg-[#F7F5EC] px-3 py-1.5 text-xs font-semibold text-[#183B29] hover:bg-[#DDE8C9]/60 cursor-pointer"
+                    >
+                      {isSpeaking ? <SpeakerSlash size={15} /> : <SpeakerHigh size={15} />}
+                      <span>{isSpeaking ? 'Stop Audio' : 'Listen (English)'}</span>
+                    </button>
+                  )}
                 </div>
 
                 <div>

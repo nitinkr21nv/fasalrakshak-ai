@@ -19,15 +19,15 @@
 ---
 
 ## Phase 3 — Premium Product Experience, Auth & Agri-Shop Connect (Completed)
-- [x] **Design System & Brand:** Applied Forest (`#183B29`), Olive (`#647D42`), Sage (`#DDE8C9`), Cream (`#F7F5EC`), Ink (`#202820`), Manrope headings, Inter body, Geist Mono metrics, leaf-and-shield `BrandMark`, and legally reusable CC0/CC-BY agricultural photography (`ATTRIBUTION.md`).
-- [x] **Premium Homepage (`/`):** Editorial hero, problem/solution, 4-stage journey, AI Crop Doctor showcase, Local Agri-Shop Connect showcase, supported crop previews, and farmer/shopkeeper onboarding.
-- [x] **5-Step Guided Crop Doctor (`/diagnose`):** Progressive Steps 1–5, verified sample photographs running real ONNX inference, expandable technical calibration details, severity disclaimer, and Save/Suppliers/Expert/Recovery actions.
-- [x] **Supabase Auth & Security Hardening:** Applied `202612050002_auth_trigger_and_rls_hardening.sql` + `202612050003_advisor_security_fixes.sql` (0 security lints). Implemented `/login`, `/signup`, password reset, session persistence, and role-based `ProtectedRoute`.
-- [x] **Farmer, Recovery, Shopkeeper & Agri-Shop Connect:** Implemented `/dashboard`, `/recovery`, `/shopkeeper` (profile + product CRUD + enquiry quote/collection instructions), `/shops` + `/shops/:id` (Leaflet map, geolocation, consent-gated enquiry, Google Maps fallback), plus `/crops`, `/learn`, `/experts`, `/about-ai`, and 404.
-- [x] **Verification:** Passed `tsc -b --noEmit`, `eslint .`, `vitest run` (`14/14`), `vite build`, mobile (`390×844`) & desktop (`1440×900`) screenshot & overflow inspection, and live browser ONNX sample inference (`consoleErrors: []`).
+- [x] Design System & Brand: Forest (`#183B29`), Olive (`#647D42`), Sage (`#DDE8C9`), Cream (`#F7F5EC`), Ink (`#202820`), Manrope + Inter + Geist Mono, leaf-and-shield `BrandMark`, CC-BY agricultural photography (`ATTRIBUTION.md`).
+- [x] Editorial Homepage (`/`), 5-Step Guided Crop Doctor (`/diagnose`), Auth (`/login`, `/signup`), Farmer Dashboard (`/dashboard`), Recovery Tracker (`/recovery`), Shopkeeper Console (`/shopkeeper`), Local Agri-Shop Connect (`/shops`, `/shops/:id`), and Knowledge pages (`/crops`, `/experts`, `/learn`, `/about-ai`).
+- [x] Supabase Auth & RLS hardening (`202612050002`, `202612050003`, `202612050004`): 0 security advisor lints, cross-account RLS denial verified, self-verification blocked.
+- [x] Push Phase 3 checkpoint (`aafd37a`) to `main`.
 
 ---
 
-## Phase 4 — Final PWA Offline Polish, Live Auth Demo & Vercel Deployment (Next)
-- [ ] Disable email confirmation or configure custom SMTP in Supabase Dashboard so live Farmer & Shopkeeper signup sessions issue immediately without hitting built-in `429` email rate limits, then complete live E2E signup -> Shop CRUD -> Enquiry -> Reply -> Recovery test.
-- [ ] Configure `vite-plugin-pwa` offline caching and deploy to Vercel with production URL verification.
+## Phase 4 & 5 — Offline PWA, Voice Assistance, SEO, README & Vercel Production Deployment (Completed)
+- [x] Configure `vite-plugin-pwa` (manifest, `sw.js`, Workbox caching for app shell + `/models/` + `/ort/`, `NetworkOnly` for Supabase API), Online/Offline status & Low-Data mode toggle.
+- [x] Verify true offline PWA screening (`context.setOffline(true)` reload + real ONNX inference).
+- [x] Add English Web Speech API voice readout, all 38 Bihar districts KVK/university coverage, SEO Open Graph / canonical / `robots.txt` / `sitemap.xml` / `WebApplication` JSON-LD, and competition `README.md`.
+- [x] Deploy to Vercel (`https://fasalrakshak-ai-steel.vercel.app`) and verify live production routes, AI inference, and Supabase auth end-to-end.
