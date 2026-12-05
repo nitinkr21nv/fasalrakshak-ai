@@ -9,6 +9,7 @@ import {
 } from '../../services/database/records';
 import { screenSinglePhoto } from '../../services/ai/session';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 import type {
   CropReportRecord,
   RecoveryLogRecord,
@@ -102,16 +103,13 @@ export function RecoveryPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
-      <div className="border-b border-[#D5DEC6] pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-          Crop Recovery Tracker
-        </p>
-        <h1 className="mt-1 text-3xl font-bold text-[#183B29]">Monitor Field Progress</h1>
-        <p className="mt-1 text-sm text-[#202820]/75">
-          Log Day 3, Day 7, and Day 14 check-ins with optional follow-up ONNX leaf scans.
-        </p>
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Crop Recovery Tracker"
+        title="Monitor Field Progress"
+        description="Log Day 3, Day 7, and Day 14 check-ins with optional follow-up ONNX leaf scans."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
 
       {loading ? (
         <div className="h-40 animate-pulse rounded-xl border border-[#D5DEC6] bg-white" />
@@ -302,6 +300,7 @@ export function RecoveryPage() {
           </section>
         </div>
       )}
+      </div>
     </div>
   );
 }

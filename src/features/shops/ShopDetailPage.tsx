@@ -11,6 +11,7 @@ import {
 import { createShopEnquiry, fetchShopById } from '../../services/database/records';
 import { useAuth } from '../auth/AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 import type { Shop } from '../../types/database';
 
 export function ShopDetailPage() {
@@ -113,24 +114,32 @@ export function ShopDetailPage() {
   const products = shop.shop_products ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
-      <Link
-        to="/shops"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#647D42] hover:text-[#183B29]"
-      >
-        <ArrowLeft size={16} />
-        <span>Back to Bihar Shops</span>
-      </Link>
+    <div>
+      <PageBanner
+        eyebrow="Local Agri-Shop Connect"
+        title={shop.shop_name}
+        description={`${shop.shop_type.replace('_', ' ')} · ${shop.block}, ${shop.district}`}
+        actions={
+          <Link
+            to="/shops"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+          >
+            <ArrowLeft size={15} />
+            <span>Back to Bihar Shops</span>
+          </Link>
+        }
+      />
 
-      {/* Shop Header */}
-      <section className="rounded-xl border border-[#D5DEC6] bg-white p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-[#183B29]">{shop.shop_name}</h1>
-            <p className="mt-1 text-sm text-[#647D42]">
-              {shop.shop_type.replace('_', ' ')} · {shop.block}, {shop.district}
-            </p>
-          </div>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+        {/* Shop Header */}
+        <section className="rounded-2xl border border-[#D9DFCE] bg-white p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-[#101810]">{shop.shop_name}</h2>
+              <p className="mt-1 text-sm text-[#183B29]">
+                {shop.shop_type.replace('_', ' ')} · {shop.block}, {shop.district}
+              </p>
+            </div>
           <div className="flex flex-wrap gap-2">
             {shop.is_demo && (
               <span className="rounded bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950">
@@ -345,6 +354,7 @@ export function ShopDetailPage() {
           )}
         </section>
       </div>
+    </div>
     </div>
   );
 }

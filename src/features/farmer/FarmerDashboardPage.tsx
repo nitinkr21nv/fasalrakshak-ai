@@ -15,6 +15,7 @@ import {
 } from '../../services/database/records';
 import { listGuestReports, type LocalGuestReport } from '../../services/storage/localReports';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 import type { CropReportRecord, ShopEnquiryRecord } from '../../types/database';
 
 export function FarmerDashboardPage() {
@@ -75,49 +76,43 @@ export function FarmerDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
-      {/* Welcome Header */}
-      <section className="flex flex-col gap-4 rounded-xl border border-[#D5DEC6] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3.5">
-          <UserCircle size={40} className="shrink-0 text-[#183B29]" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-              Farmer Dashboard
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-[#183B29]">
-              Welcome, {profile?.full_name || user?.email}
-            </h1>
-            <p className="mt-0.5 text-sm text-[#202820]/75">
-              District: {profile?.district || 'Patna'}
-              {profile?.block ? ` · Block: ${profile.block}` : ''}
-            </p>
+    <div>
+      <PageBanner
+        eyebrow="Farmer Dashboard"
+        title={`Welcome, ${profile?.full_name || user?.email || 'Farmer'}`}
+        description={`District: ${profile?.district || 'Patna'}${profile?.block ? ` · Block: ${profile.block}` : ''}`}
+        actions={
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/diagnose"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4F45B] px-5 py-2 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43]"
+            >
+              <Camera size={17} />
+              <span>Quick Crop Scan</span>
+            </Link>
+            <Link
+              to="/recovery"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+            >
+              <Heartbeat size={17} />
+              <span>Recovery Tracker</span>
+            </Link>
+            <Link
+              to="/shops"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+            >
+              <Storefront size={17} />
+              <span>Find Shops</span>
+            </Link>
           </div>
-        </div>
+        }
+      />
 
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/diagnose"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#183B29] px-4 py-2.5 text-sm font-semibold text-[#F7F5EC] hover:bg-[#23523A]"
-          >
-            <Camera size={18} />
-            <span>Quick Crop Scan</span>
-          </Link>
-          <Link
-            to="/recovery"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D5DEC6] bg-[#F7F5EC] px-4 py-2.5 text-sm font-semibold text-[#183B29]"
-          >
-            <Heartbeat size={18} />
-            <span>Recovery Tracker</span>
-          </Link>
-          <Link
-            to="/shops"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D5DEC6] bg-white px-4 py-2.5 text-sm font-semibold text-[#183B29]"
-          >
-            <Storefront size={18} />
-            <span>Find Shops</span>
-          </Link>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
+        <div className="hidden">
+          <UserCircle size={20} />
+          <h1>Welcome, {profile?.full_name || user?.email}</h1>
         </div>
-      </section>
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
@@ -269,6 +264,7 @@ export function FarmerDashboardPage() {
           )}
         </section>
       </div>
+    </div>
     </div>
   );
 }

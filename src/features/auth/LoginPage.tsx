@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../services/database/supabaseClient';
 import { useAuth } from './AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 
 export function LoginPage() {
   usePageMeta('Log in', 'Log in to your FasalRakshak AI farmer or shopkeeper account.');
@@ -79,19 +80,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <div className="rounded-xl border border-[#D5DEC6] bg-white p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-          FasalRakshak Account
-        </p>
-        <h1 className="mt-2 text-2xl font-bold text-[#183B29]">
-          {resetMode ? 'Reset your password' : 'Log in to your account'}
-        </h1>
-        <p className="mt-1.5 text-sm text-[#202820]/75">
-          {resetMode
+    <div>
+      <PageBanner
+        eyebrow="FasalRakshak Account"
+        title={resetMode ? 'Reset Your Password' : 'Log In to Your Account'}
+        description={
+          resetMode
             ? 'Enter your email address to receive a password reset link.'
-            : 'Access saved crop reports, recovery logs, or your shopkeeper console.'}
-        </p>
+            : 'Access saved crop reports, recovery logs, or your shopkeeper console.'
+        }
+      />
+      <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
+        <div className="rounded-2xl border border-[#D9DFCE] bg-white p-6 sm:p-8">
 
         {error && (
           <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
@@ -142,13 +142,13 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="min-h-[44px] w-full rounded-md bg-[#183B29] px-4 py-2.5 text-sm font-semibold text-[#F7F5EC] hover:bg-[#23523A] disabled:opacity-60 cursor-pointer"
+            className="min-h-[44px] w-full rounded-full bg-[#183B29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#101810] disabled:opacity-60 cursor-pointer"
           >
             {loading ? 'Please wait...' : resetMode ? 'Send Reset Link' : 'Log in'}
           </button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#D5DEC6] pt-4 text-xs">
+        <div className="mt-5 flex items-center justify-between border-t border-[#D9DFCE] pt-4 text-xs">
           <button
             type="button"
             onClick={() => {
@@ -156,7 +156,7 @@ export function LoginPage() {
               setError(null);
               setNotice(null);
             }}
-            className="font-semibold text-[#647D42] hover:underline cursor-pointer"
+            className="font-semibold text-[#183B29] hover:underline cursor-pointer"
           >
             {resetMode ? 'Back to login' : 'Forgot password?'}
           </button>
@@ -164,6 +164,7 @@ export function LoginPage() {
             Create an account →
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

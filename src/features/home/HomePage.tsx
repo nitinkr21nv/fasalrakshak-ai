@@ -6,198 +6,247 @@ import {
   Compass,
   Heartbeat,
   LockKey,
+  MapPin,
   Plant,
   ShieldCheck,
   Storefront,
   WifiSlash,
 } from '@phosphor-icons/react';
+import { useReveal } from '../../components/ui/Primitives';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
 const JOURNEY_STEPS = [
   {
     step: '01',
-    title: 'Detection',
+    title: 'Detect',
     icon: Camera,
     detail:
-      'Capture a clear photo of a leaf, fruit, stem, or panicle. Local ONNX vision screens 133 trained crop conditions directly in your browser without uploading field photos.',
+      'Capture or upload a plant photo. Local ONNX vision screens 133 conditions across 26 crops directly inside your browser.',
   },
   {
     step: '02',
-    title: 'Decision',
+    title: 'Decide',
     icon: ShieldCheck,
     detail:
-      'Calibrated confidence, energy-based out-of-distribution rejection, and adaptive Bihar field questions prevent guesswork when lighting or crop clues are unclear.',
+      'Energy OOD rejection, 80% calibrated abstention, and adaptive Bihar field questions prevent unsafe treatment guesses.',
   },
   {
     step: '03',
-    title: 'Treatment Access',
+    title: 'Connect',
     icon: Storefront,
     detail:
-      'Follow cultural IPM steps first. When inputs are appropriate, connect directly with registered Bihar dealers and check real stock before travelling to town.',
+      'Browse Bihar agricultural shops by district, inspect real stock availability, and send enquiries with optional diagnosis consent.',
   },
   {
     step: '04',
-    title: 'Recovery',
+    title: 'Recover',
     icon: Heartbeat,
     detail:
-      'Log Day 3, Day 7, and Day 14 check-ins with optional follow-up scans to monitor leaf recovery or escalate persisting symptoms to your district Krishi Vigyan Kendra.',
+      'Log Day 3 to Day 14 check-ins with optional follow-up leaf scans or escalate unresolved issues to your district KVK clinic.',
   },
 ];
 
-const BIHAR_PREVIEW_CROPS = [
-  { name: 'Rice (Dhan)', note: 'Kharif staple · Leaf & panicle conditions', supported: true },
-  { name: 'Wheat (Gehun)', note: 'Rabi staple · Rusts, blotch & smut', supported: true },
-  { name: 'Maize (Makka)', note: 'Kharif & Rabi · Leaf blight & fall armyworm', supported: true },
-  { name: 'Potato (Aalu)', note: 'Rabi cash crop · Early & late blight', supported: true },
-  { name: 'Mango (Aam)', note: 'Orchard crop · Powdery mildew & anthracnose', supported: true },
-  { name: 'Banana (Kela)', note: 'Commercial fruit · Sigatoka & wilt alerts', supported: true },
-  { name: 'Sugarcane & Chilli', note: 'Red rot, rust & fruit anthracnose', supported: true },
-  { name: 'Litchi & Makhana', note: 'Advisory-only Bihar checklists (no AI guess)', supported: false },
+const BIHAR_CROPS_PREVIEW = [
+  { name: 'Rice (Dhan)', detail: 'BLB, Blast, Brown Spot, Stem Borer & Healthy', ai: true },
+  { name: 'Wheat (Gehun)', detail: 'Yellow Rust, Leaf Rust, Loose Smut & Spot Blotch', ai: true },
+  { name: 'Maize (Makka)', detail: 'Leaf Blight, Common Rust & Fall Armyworm', ai: true },
+  { name: 'Potato (Aalu)', detail: 'Early Blight, Late Blight & Healthy', ai: true },
+  { name: 'Mango & Banana', detail: 'Anthracnose, Powdery Mildew, Sigatoka & Wilt', ai: true },
+  { name: 'Sugarcane & Chilli', detail: 'Red Rot, Rust & Fruit Anthracnose', ai: true },
+  { name: 'Litchi & Makhana', detail: 'Bihar advisory checklists without visual guessing', ai: false },
+  { name: 'Pulses & Mustard', detail: 'KVK-aligned cultural IPM guidance', ai: false },
 ];
 
 export function HomePage() {
   usePageMeta(
-    'Your crops deserve a healthier future',
-    'Identify crop diseases early, discover safe next steps and connect with local agricultural suppliers across Bihar.',
+    'Protect Your Crops. Empower Your Harvest.',
+    'AI-powered crop screening, personalized care and local agricultural support. Built for Bihar farmers.',
   );
+
+  const journeyReveal = useReveal<HTMLDivElement>();
+  const showcaseReveal = useReveal<HTMLDivElement>();
+  const cropsReveal = useReveal<HTMLDivElement>();
 
   return (
     <div>
-      {/* Editorial Hero */}
-      <section className="border-b border-[#D5DEC6] bg-[#F7F5EC]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
+      {/* 1. Full-Viewport Cinematic Hero */}
+      <section className="relative flex min-h-[88vh] items-end overflow-hidden bg-[#101810] pt-28 pb-12 sm:min-h-[92vh] sm:pb-16">
+        <img
+          src="/images/hero-indian-farmers.webp"
+          alt="Indian farmer inspecting and harvesting paddy crops in an agricultural field"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16,24,16,0.45) 0%, rgba(16,24,16,0.35) 38%, rgba(16,24,16,0.88) 85%, rgba(16,24,16,0.96) 100%)',
+          }}
+        />
+
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#101810]/70 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#D4F45B] backdrop-blur-sm">
               AgriTech Bihar · On-Device Crop Screening
             </p>
-            <h1 className="mt-4 max-w-[680px] text-4xl font-bold leading-[1.08] text-[#183B29] sm:text-5xl lg:text-6xl">
-              Your crops deserve a healthier future.
+            <h1 className="mt-5 max-w-[740px] text-4xl font-bold leading-[1.04] text-white sm:text-6xl lg:text-[64px]">
+              Protect Your Crops.
+              <br />
+              Empower Your Harvest.
             </h1>
-            <p className="mt-5 max-w-[580px] text-base leading-relaxed text-[#202820]/85 sm:text-lg">
-              Identify crop diseases early, discover safe next steps and connect with local
-              agricultural suppliers.
+            <p className="mt-5 max-w-[560px] text-base leading-relaxed text-[#F5F5ED]/90 sm:text-lg">
+              AI-powered crop screening, personalized care and local agricultural support. Built
+              for Bihar&apos;s farmers.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/diagnose"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-[#183B29] px-6 py-3 text-base font-semibold text-[#F7F5EC] transition-colors fr-ease duration-200 hover:bg-[#23523A]"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#D4F45B] px-6 py-3 text-base font-semibold text-[#101810] transition-transform fr-ease duration-200 hover:bg-[#c8eb43] active:scale-[0.98]"
               >
                 <span>Scan Your Crop</span>
                 <ArrowRight size={18} />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-[#183B29]/30 bg-white px-5 py-3 text-base font-semibold text-[#183B29] transition-colors fr-ease duration-200 hover:bg-[#DDE8C9]/60"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 bg-[#101810]/60 px-6 py-3 text-base font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
               >
                 <span>Explore How It Works</span>
               </a>
             </div>
+          </div>
 
-            <div className="mt-8 grid max-w-xl grid-cols-1 gap-3 border-t border-[#D5DEC6] pt-6 sm:grid-cols-3">
-              <div>
-                <div className="text-sm font-semibold text-[#183B29]">Guest Screening</div>
-                <div className="mt-0.5 text-xs text-[#202820]/75">
-                  Run crop checks immediately without signing in
+          {/* Factual Capability Callout Module */}
+          <div className="lg:col-span-4">
+            <div className="rounded-2xl border border-white/15 bg-[#101810]/85 p-5 text-[#F5F5ED] backdrop-blur-md">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#D4F45B]">
+                  Platform Facts
+                </span>
+                <span className="text-[11px] text-[#F5F5ED]/70">Guest Mode Open</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-3 gap-3">
+                <div>
+                  <dt className="text-[11px] text-[#F5F5ED]/70">Model Scope</dt>
+                  <dd className="font-mono-data mt-0.5 text-lg font-bold text-white">133</dd>
+                  <dd className="text-[11px] text-[#F5F5ED]/70">Classes</dd>
                 </div>
+                <div>
+                  <dt className="text-[11px] text-[#F5F5ED]/70">Coverage</dt>
+                  <dd className="font-mono-data mt-0.5 text-lg font-bold text-[#D4F45B]">38</dd>
+                  <dd className="text-[11px] text-[#F5F5ED]/70">Bihar Districts</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[#F5F5ED]/70">Inference</dt>
+                  <dd className="mt-0.5 text-sm font-bold text-white leading-tight">
+                    On-Device AI
+                  </dd>
+                  <dd className="text-[11px] text-[#F5F5ED]/70">Zero Upload</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Asymmetrical Editorial Section (Off-White #F5F5ED) */}
+      <section className="border-b border-[#D9DFCE] bg-[#F5F5ED] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#183B29]">
+              Built For Rural Bihar Fields
+            </p>
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-[#101810] sm:text-4xl">
+              From visual symptom confusion to verified local action.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#101810]/80 sm:text-base">
+              Monsoon paddy blights, winter potato fog blight, and orchard mildews move fast.
+              FasalRakshak AI keeps vision screening inside your phone browser, abstains honestly
+              when uncertain, and routes farmers to safe IPM steps, district KVK clinics, and real
+              registered dealers.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#D9DFCE] pt-5 text-xs">
+              <div>
+                <div className="font-semibold text-[#183B29]">Works Without Login</div>
+                <p className="mt-1 text-[#101810]/70">
+                  Run Crop Doctor screenings immediately as a guest with local IndexedDB history.
+                </p>
               </div>
               <div>
-                <div className="text-sm font-semibold text-[#183B29]">Private & Offline</div>
-                <div className="mt-0.5 text-xs text-[#202820]/75">
-                  Photos stay inside your browser via local WASM inference
-                </div>
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-[#183B29]">Safe Escalation</div>
-                <div className="mt-0.5 text-xs text-[#202820]/75">
-                  Abstains on uncertain photos and links to Bihar KVKs
-                </div>
+                <div className="font-semibold text-[#183B29]">Safe Chemical Guardrails</div>
+                <p className="mt-1 text-[#101810]/70">
+                  Pre-harvest sprays are withheld automatically and uncertain results block dosing.
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <figure className="overflow-hidden rounded-xl border border-[#D5DEC6] bg-white">
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <figure className="overflow-hidden rounded-xl border border-[#D9DFCE] bg-white">
               <img
-                src="/images/indian-farmer-paddy.webp"
-                alt="Indian farmers tending green paddy crops in the field"
-                className="h-72 w-full object-cover object-bottom sm:h-88"
+                src="/images/paddy-crop-rows.webp"
+                alt="Healthy green rice paddy crop rows under daylight"
+                loading="lazy"
+                className="h-64 w-full object-cover"
               />
-              <figcaption className="flex items-center justify-between border-t border-[#D5DEC6] px-4 py-3 text-xs text-[#202820]/75">
-                <span>Farmers inspecting paddy crops in the field</span>
-                <span className="font-medium text-[#183B29]">38 Bihar Districts</span>
+              <figcaption className="px-4 py-3 text-xs font-medium text-[#183B29]">
+                Kharif Rice & Horticultural Screening
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-xl border border-[#D9DFCE] bg-white">
+              <img
+                src="/images/wheat-field-green.webp"
+                alt="Green Rabi wheat crop field across northern Indian plains"
+                loading="lazy"
+                className="h-64 w-full object-cover"
+              />
+              <figcaption className="px-4 py-3 text-xs font-medium text-[#183B29]">
+                Rabi Wheat, Maize & Potato Care
               </figcaption>
             </figure>
           </div>
         </div>
       </section>
 
-      {/* Problem & Solution */}
-      <section className="border-b border-[#D5DEC6] bg-white py-16">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-              Why FasalRakshak AI Exists
-            </p>
-            <h2 className="mt-3 text-3xl font-bold text-[#183B29]">
-              Field-level clarity before guesswork costs a harvest.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#202820]/80">
-              Across Kharif paddy, Rabi wheat and potato, and North Bihar orchards, farmers lose
-              valuable days waiting for distant advice or buying mismatched sprays on weak rural
-              connections.
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            <div className="rounded-xl border border-[#D5DEC6] bg-[#F7F5EC] p-5">
-              <h3 className="text-base font-semibold text-[#183B29]">The Rural Bottleneck</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#202820]/80">
-                Cloud-heavy diagnosis apps stall when fields lack steady 4G, while uncalibrated AI
-                tools guess aggressively even on blurry, dark, or out-of-scope photos.
+      {/* 3. Dark Forest Four-Stage Farmer Journey (#101810) */}
+      <section id="how-it-works" className="bg-[#101810] py-16 text-[#F5F5ED] sm:py-20">
+        <div
+          ref={journeyReveal.ref}
+          data-visible={journeyReveal.visible}
+          className="fr-reveal mx-auto max-w-7xl px-4 sm:px-6"
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4F45B]">
+                Four-Stage Farmer Journey
               </p>
+              <h2 className="mt-2.5 text-3xl font-bold text-white sm:text-4xl">
+                Detect. Decide. Connect. Recover.
+              </h2>
             </div>
-            <div className="rounded-xl border border-[#D5DEC6] bg-[#F7F5EC] p-5">
-              <h3 className="text-base font-semibold text-[#183B29]">Our Safeguarded Path</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#202820]/80">
-                FasalRakshak AI runs calibrated ONNX screening locally, abstains when uncertain,
-                checks field context, and connects farmers to Bihar KVK clinics and local shops.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Detection -> Decision -> Treatment Access -> Recovery Journey */}
-      <section id="how-it-works" className="border-b border-[#D5DEC6] bg-[#F7F5EC] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-              Complete Farmer Journey
-            </p>
-            <h2 className="mt-2 text-3xl font-bold text-[#183B29]">
-              From a field photo to safe treatment and recovery tracking.
-            </h2>
+            <Link
+              to="/diagnose"
+              className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full bg-[#D4F45B] px-5 py-2 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43]"
+            >
+              <span>Start Step 1 Screening</span>
+              <ArrowRight size={16} />
+            </Link>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
             {JOURNEY_STEPS.map((item) => {
               const Icon = item.icon;
               return (
-                <article
-                  key={item.step}
-                  className="flex flex-col justify-between rounded-xl border border-[#D5DEC6] bg-white p-5"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono-data text-xs font-semibold text-[#647D42]">
-                        {item.step}
-                      </span>
-                      <Icon size={22} className="text-[#183B29]" />
-                    </div>
-                    <h3 className="mt-4 text-lg font-semibold text-[#183B29]">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#202820]/80">{item.detail}</p>
+                <article key={item.step} className="bg-[#101810] p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-data text-xs font-semibold text-[#D4F45B]">
+                      {item.step}
+                    </span>
+                    <Icon size={22} className="text-[#D4F45B]" />
                   </div>
+                  <h3 className="mt-5 text-xl font-bold text-white">{item.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#F5F5ED]/75">{item.detail}</p>
                 </article>
               );
             })}
@@ -205,199 +254,215 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* AI Crop Doctor + Agri-Shop Connect Feature Showcases */}
-      <section className="border-b border-[#D5DEC6] bg-white py-16">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-              AI Crop Doctor
+      {/* 4. White Editorial AI Crop Doctor Showcase (#FFFFFF) */}
+      <section className="border-b border-[#D9DFCE] bg-white py-16 sm:py-20">
+        <div
+          ref={showcaseReveal.ref}
+          data-visible={showcaseReveal.visible}
+          className="fr-reveal mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center"
+        >
+          <div className="lg:col-span-5">
+            <figure className="overflow-hidden rounded-2xl border border-[#D9DFCE] bg-[#F5F5ED]">
+              <img
+                src="/images/indian-farmer-paddy.webp"
+                alt="Farmers tending paddy seedlings in flooded field"
+                loading="lazy"
+                className="h-80 w-full object-cover object-center sm:h-96"
+              />
+              <div className="grid grid-cols-2 divide-x divide-[#D9DFCE] border-t border-[#D9DFCE] bg-white">
+                <div className="p-4">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#183B29]">
+                    <WifiSlash size={15} className="text-[#183B29]" />
+                    <span>Offline PWA Ready</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#101810]/70">
+                    One-time 19.5 MB cache works offline in fields.
+                  </p>
+                </div>
+                <div className="p-4">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#183B29]">
+                    <LockKey size={15} className="text-[#183B29]" />
+                    <span>Zero Photo Upload</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#101810]/70">
+                    All ONNX inference executes locally on your device.
+                  </p>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#183B29]">
+              AI Crop Doctor & Decision Engine
             </p>
-            <h2 className="mt-2 text-3xl font-bold text-[#183B29]">
-              Honest uncertainty instead of reckless overconfidence.
+            <h2 className="mt-2.5 text-3xl font-bold text-[#101810] sm:text-4xl">
+              Calibrated screening backed by deterministic Bihar agronomy.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#202820]/80">
-              Powered by Sarox Plangton 2.0 running locally via ONNX Runtime Web, the screener
-              evaluates temperature-scaled probabilities, rejects unrelated photos via energy
-              scoring, and exposes a 95% conformal candidate set whenever symptoms overlap.
+            <p className="mt-3 text-sm leading-relaxed text-[#101810]/80 sm:text-base">
+              Unlike generic classifiers that guess blindly on soil or blurry photos, FasalRakshak
+              AI enforces temperature scaling, energy out-of-distribution rejection, 80%
+              abstention, and 95% conformal candidate sets before contextual rules build your next
+              steps.
             </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-[#202820]">
+
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 text-sm text-[#101810]">
               <li className="flex items-start gap-2.5">
-                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#647D42]" weight="fill" />
-                <span>Single-photo or multi-organ whole-plant assessment (up to 6 photos)</span>
+                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#183B29]" weight="fill" />
+                <span>Single-photo or multi-organ whole-plant screening</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#647D42]" weight="fill" />
-                <span>Adaptive follow-up checks tailored to crop, weather, and growth stage</span>
+                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#183B29]" weight="fill" />
+                <span>Adaptive follow-up questions per crop and weather</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#647D42]" weight="fill" />
-                <span>Pre-harvest interval guardrails that block unsafe chemical advice</span>
+                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#183B29]" weight="fill" />
+                <span>English Web Speech audio readout of results</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle size={18} className="mt-0.5 shrink-0 text-[#183B29]" weight="fill" />
+                <span>Low-Data mode guard before first model download</span>
               </li>
             </ul>
-            <div className="mt-6 flex flex-wrap gap-3">
+
+            <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 to="/diagnose"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#183B29] px-5 py-2.5 text-sm font-semibold text-[#F7F5EC] hover:bg-[#23523A]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#183B29] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#101810]"
               >
-                <span>Open Crop Doctor</span>
+                <span>Try Guided Crop Doctor</span>
                 <ArrowRight size={16} />
               </Link>
               <Link
                 to="/about-ai"
-                className="inline-flex min-h-[44px] items-center rounded-md border border-[#D5DEC6] px-4 py-2.5 text-sm font-semibold text-[#183B29] hover:bg-[#F7F5EC]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[#D9DFCE] px-5 py-2.5 text-sm font-semibold text-[#183B29] hover:bg-[#F5F5ED]"
               >
-                Inspect AI Safeguards
+                Inspect Calibration Math
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Deep Green Local Agri-Shop Connect & Crop Coverage (#183B29) */}
+      <section className="bg-[#183B29] py-16 text-[#F5F5ED] sm:py-20">
+        <div
+          ref={cropsReveal.ref}
+          data-visible={cropsReveal.visible}
+          className="fr-reveal mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12"
+        >
+          <div className="lg:col-span-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4F45B]">
+              Local Agri-Shop Connect
+            </p>
+            <h2 className="mt-2.5 text-3xl font-bold text-white sm:text-4xl">
+              Verified local supply and KVK guidance across all 38 districts.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#F5F5ED]/85 sm:text-base">
+              Check real stock published by registered Bihar shopkeepers, share diagnosis notes
+              only with explicit consent, or fall back to district KVK clinics under BAU Sabour and
+              RPCAU Pusa.
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/shops"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4F45B] px-5 py-2.5 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43]"
+              >
+                <Compass size={17} />
+                <span>Explore Agri-Shop Connect</span>
+              </Link>
+              <Link
+                to="/experts"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                <MapPin size={17} />
+                <span>38-District KVK Clinics</span>
               </Link>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#D5DEC6] bg-[#F7F5EC]">
-            <img
-              src="/images/paddy-crop-rows.webp"
-              alt="Lush green paddy crop rows in an Indian agricultural field"
-              className="h-72 w-full object-cover"
-            />
-            <div className="grid grid-cols-2 divide-x divide-[#D5DEC6] border-t border-[#D5DEC6] bg-white">
-              <div className="p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#183B29]">
-                  <WifiSlash size={16} className="text-[#647D42]" />
-                  <span>Works Offline</span>
-                </div>
-                <p className="mt-1 text-xs text-[#202820]/75">
-                  Model weights cache in IndexedDB after initial download.
-                </p>
-              </div>
-              <div className="p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#183B29]">
-                  <LockKey size={16} className="text-[#647D42]" />
-                  <span>Zero Image Upload</span>
-                </div>
-                <p className="mt-1 text-xs text-[#202820]/75">
-                  Screening executes in-browser; only consented reports sync.
-                </p>
-              </div>
+          <div className="lg:col-span-7">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#D4F45B]">
+                Bihar Crop Coverage
+              </h3>
+              <Link to="/crops" className="text-xs font-semibold text-white hover:text-[#D4F45B]">
+                Full 26-crop catalog →
+              </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Local Agri-Shop Connect + Supported Crops */}
-      <section className="border-b border-[#D5DEC6] bg-[#F7F5EC] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-                Local Agri-Shop Connect
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-[#183B29]">
-                Check real local stock before you travel.
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#202820]/80">
-                Browse registered Bihar agricultural dealers by district, inspect product
-                availability, send an enquiry with optional diagnosis context, and receive pickup
-                instructions and pricing quotes directly from the shopkeeper.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  to="/shops"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#647D42] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#526835]"
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {BIHAR_CROPS_PREVIEW.map((crop) => (
+                <div
+                  key={crop.name}
+                  className="flex items-start justify-between gap-3 rounded-xl border border-white/15 bg-[#101810]/55 p-3.5"
                 >
-                  <Compass size={18} />
-                  <span>Find Local Suppliers</span>
-                </Link>
-                <Link
-                  to="/experts"
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-[#D5DEC6] bg-white px-4 py-2.5 text-sm font-semibold text-[#183B29] hover:bg-[#DDE8C9]/50"
-                >
-                  View Bihar KVK Clinics
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#183B29]">
-                  Bihar Crops Covered
-                </h3>
-                <Link to="/crops" className="text-xs font-semibold text-[#647D42] hover:underline">
-                  View all 26 AI crops →
-                </Link>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {BIHAR_PREVIEW_CROPS.map((crop) => (
-                  <div
-                    key={crop.name}
-                    className="flex items-start justify-between gap-3 rounded-lg border border-[#D5DEC6] bg-white p-3.5"
-                  >
-                    <div>
-                      <div className="text-sm font-semibold text-[#183B29]">{crop.name}</div>
-                      <div className="mt-0.5 text-xs text-[#202820]/75">{crop.note}</div>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold ${
-                        crop.supported
-                          ? 'bg-[#DDE8C9] text-[#183B29]'
-                          : 'bg-[#F7F5EC] text-[#647D42] border border-[#D5DEC6]'
-                      }`}
-                    >
-                      {crop.supported ? 'AI + Guide' : 'Guide Only'}
-                    </span>
+                  <div>
+                    <div className="text-sm font-semibold text-white">{crop.name}</div>
+                    <div className="mt-0.5 text-xs text-[#F5F5ED]/75">{crop.detail}</div>
                   </div>
-                ))}
-              </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      crop.ai
+                        ? 'bg-[#D4F45B] text-[#101810]'
+                        : 'border border-white/25 text-[#F5F5ED]'
+                    }`}
+                  >
+                    {crop.ai ? 'AI + Guide' : 'Guide Only'}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Farmer & Shopkeeper Onboarding */}
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-[#D5DEC6] bg-[#183B29] p-7 text-[#F7F5EC]">
-              <Plant size={26} className="text-[#DDE8C9]" />
-              <h2 className="mt-4 text-2xl font-bold">For Bihar Farmers</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#DDE8C9]">
-                Screen field photos as a guest anytime, or create a free Farmer account to save
-                diagnosis reports, track Day 3–14 recovery, and manage local shop enquiries.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  to="/diagnose"
-                  className="inline-flex min-h-[44px] items-center rounded-md bg-[#F7F5EC] px-4 py-2 text-sm font-semibold text-[#183B29] hover:bg-[#DDE8C9]"
-                >
-                  Scan as Guest
-                </Link>
-                <Link
-                  to="/signup?role=farmer"
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-[#DDE8C9]/50 px-4 py-2 text-sm font-semibold text-[#F7F5EC] hover:bg-white/10"
-                >
-                  Farmer Signup
-                </Link>
-              </div>
+      {/* 6. Farmer & Shopkeeper Onboarding (#F5F5ED) */}
+      <section className="bg-[#F5F5ED] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-2">
+          <div className="rounded-2xl bg-[#101810] p-8 text-[#F5F5ED]">
+            <Plant size={28} className="text-[#D4F45B]" />
+            <h2 className="mt-4 text-2xl font-bold text-white">For Bihar Farmers</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#F5F5ED]/80">
+              Run instant screenings as a guest, or sign up free to save reports, track Day 3–14
+              recovery check-ins, and send stock enquiries to nearby dealers.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/diagnose"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#D4F45B] px-5 py-2 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43]"
+              >
+                Scan as Guest
+              </Link>
+              <Link
+                to="/signup?role=farmer"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-white/25 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                Farmer Signup
+              </Link>
             </div>
+          </div>
 
-            <div className="rounded-xl border border-[#D5DEC6] bg-[#F7F5EC] p-7">
-              <Storefront size={26} className="text-[#183B29]" />
-              <h2 className="mt-4 text-2xl font-bold text-[#183B29]">For Local Agri-Shops</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#202820]/80">
-                Publish your shop location across Bihar, keep fungicides, bio-agents, and seeds
-                updated with transparent stock status, and respond directly to farmer enquiries.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  to="/signup?role=shopkeeper"
-                  className="inline-flex min-h-[44px] items-center rounded-md bg-[#183B29] px-4 py-2 text-sm font-semibold text-[#F7F5EC] hover:bg-[#23523A]"
-                >
-                  Register Your Shop
-                </Link>
-                <Link
-                  to="/shops"
-                  className="inline-flex min-h-[44px] items-center rounded-md border border-[#183B29]/25 bg-white px-4 py-2 text-sm font-semibold text-[#183B29] hover:bg-[#DDE8C9]/50"
-                >
-                  Browse Directory
-                </Link>
-              </div>
+          <div className="rounded-2xl border border-[#D9DFCE] bg-white p-8">
+            <Storefront size={28} className="text-[#183B29]" />
+            <h2 className="mt-4 text-2xl font-bold text-[#101810]">For Local Agri-Shops</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#101810]/80">
+              Publish your shop location in any Bihar district, manage real product stock and
+              prices, and respond to farmer enquiries with clear pickup instructions.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/signup?role=shopkeeper"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#183B29] px-5 py-2 text-sm font-semibold text-white hover:bg-[#101810]"
+              >
+                Register Your Agricultural Shop
+              </Link>
+              <Link
+                to="/shops"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[#D9DFCE] px-5 py-2 text-sm font-semibold text-[#183B29] hover:bg-[#F5F5ED]"
+              >
+                Open Shop Directory
+              </Link>
             </div>
           </div>
         </div>

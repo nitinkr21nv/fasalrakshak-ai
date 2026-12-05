@@ -4,6 +4,7 @@ import { BIHAR_DISTRICTS } from '../../data/biharDistricts';
 import { supabase } from '../../services/database/supabaseClient';
 import { useAuth } from './AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 import type { UserRole } from '../../types/database';
 
 export function SignupPage() {
@@ -72,16 +73,14 @@ export function SignupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
-      <div className="rounded-xl border border-[#D5DEC6] bg-white p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-          Join FasalRakshak AI
-        </p>
-        <h1 className="mt-2 text-2xl font-bold text-[#183B29]">Create your account</h1>
-        <p className="mt-1.5 text-sm text-[#202820]/75">
-          Guest crop screening works without an account. Register to save reports, track recovery,
-          or manage a local agri-shop.
-        </p>
+    <div>
+      <PageBanner
+        eyebrow="Join FasalRakshak AI"
+        title="Create Your Account"
+        description="Guest screening works without login. Register as a Bihar farmer to track recovery or as a shopkeeper to publish real stock."
+      />
+      <div className="mx-auto max-w-lg px-4 py-10 sm:px-6">
+        <div className="rounded-2xl border border-[#D9DFCE] bg-white p-6 sm:p-8">
 
         {confirmationSent ? (
           <div className="mt-6 rounded-lg border border-[#D5DEC6] bg-[#DDE8C9]/50 p-5 text-sm text-[#183B29]">
@@ -233,7 +232,7 @@ export function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[44px] w-full rounded-md bg-[#183B29] px-4 py-2.5 text-sm font-semibold text-[#F7F5EC] hover:bg-[#23523A] disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] w-full rounded-full bg-[#D4F45B] px-5 py-2.5 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43] disabled:opacity-60 cursor-pointer"
             >
               {loading
                 ? 'Creating Account...'
@@ -244,12 +243,13 @@ export function SignupPage() {
           </form>
         )}
 
-        <div className="mt-5 border-t border-[#D5DEC6] pt-4 text-center text-xs">
+        <div className="mt-5 border-t border-[#D9DFCE] pt-4 text-center text-xs">
           Already registered?{' '}
           <Link to="/login" className="font-semibold text-[#183B29] hover:underline">
             Log in here
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );

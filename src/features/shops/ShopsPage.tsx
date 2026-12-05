@@ -11,9 +11,15 @@ import {
   Phone,
   Storefront,
 } from '@phosphor-icons/react';
-import { BIHAR_DISTRICTS, BIHAR_KVK_CENTERS } from '../../data/biharDistricts';
+import {
+  BIHAR_DISTRICTS,
+  BIHAR_KVK_CENTERS,
+  findNearestKvk,
+  getDistrictUniversityInfo,
+} from '../../data/biharDistricts';
 import { fetchActiveShops } from '../../services/database/records';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner } from '../../components/ui/Primitives';
 import type { Shop } from '../../types/database';
 
 const DISTRICT_COORDS: Record<string, [number, number]> = {
@@ -29,14 +35,14 @@ const DISTRICT_COORDS: Record<string, [number, number]> = {
 function createPinIcon(color: string) {
   return L.divIcon({
     className: 'fr-map-pin',
-    html: `<span style="display:block;width:16px;height:16px;border-radius:9999px;background:${color};border:2.5px solid #F7F5EC;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></span>`,
+    html: `<span style="display:block;width:16px;height:16px;border-radius:9999px;background:${color};border:2.5px solid #F5F5ED;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></span>`,
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   });
 }
 
-const SHOP_PIN = createPinIcon('#183B29');
-const KVK_PIN = createPinIcon('#647D42');
+const SHOP_PIN = createPinIcon('#101810');
+const KVK_PIN = createPinIcon('#183B29');
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (v: number) => (v * Math.PI) / 180;
@@ -69,6 +75,10 @@ export function ShopsPage() {
   const [error, setError] = useState<string | null>(null);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
   const [locNotice, setLocNotice] = useState<string | null>(null);
+
+  const activeDistrictName = district === 'All' ? 'Patna' : district;
+  const nearestKvk = findNearestKvk(activeDistrictName);
+  const uniInfo = getDistrictUniversityInfo(activeDistrictName);
 
   useEffect(() => {
     let active = true;
@@ -134,32 +144,24 @@ export function ShopsPage() {
   }, [diagnosisCrop, diagnosisCondition, suggestedInputs]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="border-b border-[#D5DEC6] pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-          Local Agri-Shop Connect
-        </p>
-        <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-[#183B29]">
-              Agricultural Suppliers & KVK Clinics in Bihar
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[#202820]/80">
-              Browse registered agricultural input stores, verify product availability, and send
-              enquiries before travelling.
-            </p>
-          </div>
-
+    <div>
+      <PageBanner
+        eyebrow="Local Agri-Shop Connect"
+        title="Agricultural Suppliers & KVK Clinics in Bihar"
+        description="Browse registered agricultural dealers by district, verify real stock availability, and send pickup enquiries before travelling."
+        actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <select
               aria-label="Filter by Bihar district"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              className="min-h-[44px] rounded-md border border-[#D5DEC6] bg-white px-3 py-2 text-sm font-medium text-[#202820]"
+              className="min-h-[44px] rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white focus:outline-none"
             >
-              <option value="All">All Bihar Districts</option>
+              <option value="All" className="text-[#101810]">
+                All Bihar Districts
+              </option>
               {BIHAR_DISTRICTS.map((d) => (
-                <option key={d} value={d}>
+                <option key={d} value={d} className="text-[#101810]">
                   {d}
                 </option>
               ))}
@@ -168,9 +170,9 @@ export function ShopsPage() {
             <button
               type="button"
               onClick={handleLocateMe}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#183B29]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#183B29] hover:bg-[#DDE8C9]/60 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
             >
-              <Compass size={17} />
+              <Compass size={16} />
               <span>Use My Location</span>
             </button>
 
@@ -178,208 +180,269 @@ export function ShopsPage() {
               href={mapsFallbackUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#D5DEC6] bg-[#F7F5EC] px-3.5 py-2 text-xs font-semibold text-[#183B29] hover:bg-white"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#D4F45B] px-4 py-2 text-xs font-semibold text-[#101810] hover:bg-[#c8eb43]"
             >
               <span>Search Google Maps</span>
               <ArrowSquareOut size={15} />
             </a>
           </div>
-        </div>
+        }
+      />
 
-        {locNotice && <p className="mt-2 text-xs font-medium text-[#647D42]">{locNotice}</p>}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+        {locNotice && <p className="text-xs font-semibold text-[#183B29]">{locNotice}</p>}
 
         {suggestedInputs.length > 0 && (
-          <div className="mt-4 rounded-lg border border-[#D5DEC6] bg-white p-3.5 text-xs text-[#202820]">
+          <div className="rounded-xl border border-[#D9DFCE] bg-white p-4 text-xs text-[#101810]">
             <span className="font-semibold text-[#183B29]">
               Suggested inputs from your Crop Doctor screening ({diagnosisCrop} · {diagnosisCondition}):
             </span>{' '}
             {suggestedInputs.join(', ')}
           </div>
         )}
-      </div>
 
-      {/* Interactive OpenStreetMap via Leaflet */}
-      <section className="mt-6 overflow-hidden rounded-xl border border-[#D5DEC6] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5DEC6] px-4 py-2.5 text-xs">
-          <span className="font-semibold text-[#183B29]">
-            OpenStreetMap Discovery (Dark green: Registered shops · Olive: Bihar KVK clinics)
-          </span>
-          <span className="font-mono-data text-[#202820]/70">
-            {sortedShops.length} shop(s) · {BIHAR_KVK_CENTERS.length} KVKs
-          </span>
-        </div>
-        <div className="h-72 w-full sm:h-80">
-          <MapContainer
-            key={`${mapCenter[0]}-${mapCenter[1]}-${district}`}
-            center={mapCenter}
-            zoom={district === 'All' && !userCoords ? 7 : 10}
-            scrollWheelZoom={false}
-            className="h-full w-full z-10"
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {sortedShops.map((shop) => (
-              <Marker key={shop.id} position={[shop.lat, shop.lng]} icon={SHOP_PIN}>
-                <Popup>
-                  <div className="text-xs">
-                    <div className="font-bold">{shop.shop_name}</div>
-                    <div>
-                      {shop.block}, {shop.district}
-                    </div>
-                    <Link
-                      to={`/shops/${shop.id}${shopDetailQuery}`}
-                      className="mt-1 inline-block font-semibold text-[#183B29] underline"
-                    >
-                      View stock & send enquiry
-                    </Link>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-            {BIHAR_KVK_CENTERS.map((kvk) => (
-              <Marker key={kvk.id} position={[kvk.lat, kvk.lng]} icon={KVK_PIN}>
-                <Popup>
-                  <div className="text-xs">
-                    <div className="font-bold">{kvk.name}</div>
-                    <div>{kvk.institution}</div>
-                    <div>{kvk.address}</div>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-          </MapContainer>
-        </div>
-      </section>
-
-      {/* Registered Shops List */}
-      <section className="mt-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#183B29]">Registered Agricultural Shops</h2>
-          <Link to="/signup?role=shopkeeper" className="text-xs font-semibold text-[#647D42] hover:underline">
-            Are you a Bihar dealer? Register shop →
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="h-40 animate-pulse rounded-xl border border-[#D5DEC6] bg-white" />
-            <div className="h-40 animate-pulse rounded-xl border border-[#D5DEC6] bg-white" />
+        {/* Interactive OpenStreetMap via Leaflet */}
+        <section className="overflow-hidden rounded-2xl border border-[#D9DFCE] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9DFCE] px-4 py-3 text-xs">
+            <span className="font-semibold text-[#183B29]">
+              OpenStreetMap Discovery (Dark pins: Registered shops · Deep green: Bihar KVK clinics)
+            </span>
+            <span className="font-mono-data text-[#101810]/70">
+              {sortedShops.length} shop(s) · {BIHAR_KVK_CENTERS.length} KVKs
+            </span>
           </div>
-        ) : error ? (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-            {error}
-          </div>
-        ) : sortedShops.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-[#D5DEC6] bg-white p-8 text-center">
-            <Storefront size={32} className="mx-auto text-[#647D42]" />
-            <h3 className="mt-3 text-lg font-semibold text-[#183B29]">
-              No registered shops in {district === 'All' ? 'the directory' : district} yet
-            </h3>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm text-[#202820]/75">
-              We never fabricate dealer listings or stock prices. Use the external Google Maps
-              search or visit your nearest Krishi Vigyan Kendra below while local dealers onboard.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <a
-                href={mapsFallbackUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#183B29] px-4 py-2 text-sm font-semibold text-[#F7F5EC]"
-              >
-                <span>Search Dealers on Google Maps</span>
-                <ArrowSquareOut size={16} />
-              </a>
-              <Link
-                to={`/experts?district=${encodeURIComponent(district === 'All' ? 'Patna' : district)}`}
-                className="inline-flex min-h-[44px] items-center rounded-md border border-[#D5DEC6] bg-[#F7F5EC] px-4 py-2 text-sm font-semibold text-[#183B29]"
-              >
-                View Bihar KVK Clinics
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {sortedShops.map((shop) => {
-              const products = shop.shop_products ?? [];
-              const inStockCount = products.filter((p) => p.stock_status !== 'out_of_stock').length;
-              const distanceKm = userCoords
-                ? haversineKm(userCoords[0], userCoords[1], shop.lat, shop.lng)
-                : null;
-
-              return (
-                <article
-                  key={shop.id}
-                  className="flex flex-col justify-between rounded-xl border border-[#D5DEC6] bg-white p-5"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="h-72 w-full sm:h-80">
+            <MapContainer
+              key={`${mapCenter[0]}-${mapCenter[1]}-${district}`}
+              center={mapCenter}
+              zoom={district === 'All' && !userCoords ? 7 : 10}
+              scrollWheelZoom={false}
+              className="h-full w-full z-10"
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {sortedShops.map((shop) => (
+                <Marker key={shop.id} position={[shop.lat, shop.lng]} icon={SHOP_PIN}>
+                  <Popup>
+                    <div className="text-xs">
+                      <div className="font-bold">{shop.shop_name}</div>
                       <div>
-                        <h3 className="text-lg font-bold text-[#183B29]">{shop.shop_name}</h3>
-                        <p className="text-xs font-medium text-[#647D42]">
-                          {shop.shop_type.replace('_', ' ')} · {shop.block}, {shop.district}
-                        </p>
+                        {shop.block}, {shop.district}
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {shop.is_demo && (
-                          <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-950">
-                            Demo record
-                          </span>
-                        )}
-                        {shop.is_verified ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#DDE8C9] px-2 py-0.5 text-[11px] font-semibold text-[#183B29]">
-                            <CheckCircle size={12} weight="fill" />
-                            Verified
-                          </span>
-                        ) : (
-                          <span className="rounded border border-[#D5DEC6] bg-[#F7F5EC] px-2 py-0.5 text-[11px] font-medium text-[#202820]/75">
-                            Self-registered
-                          </span>
-                        )}
+                      <Link
+                        to={`/shops/${shop.id}${shopDetailQuery}`}
+                        className="mt-1 inline-block font-semibold text-[#183B29] underline"
+                      >
+                        View stock & send enquiry
+                      </Link>
+                    </div>
+                  </Popup>
+                </Marker>
+              ))}
+              {BIHAR_KVK_CENTERS.map((kvk) => (
+                <Marker key={kvk.id} position={[kvk.lat, kvk.lng]} icon={KVK_PIN}>
+                  <Popup>
+                    <div className="text-xs">
+                      <div className="font-bold">{kvk.name}</div>
+                      <div>{kvk.institution}</div>
+                      <div>{kvk.address}</div>
+                    </div>
+                  </Popup>
+                </Marker>
+              ))}
+            </MapContainer>
+          </div>
+        </section>
+
+        {/* Registered Shops List or Premium Honest Empty State */}
+        <section>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-2xl font-bold text-[#101810]">Registered Agricultural Shops</h2>
+            <Link
+              to="/signup?role=shopkeeper"
+              className="text-xs font-semibold text-[#183B29] hover:underline"
+            >
+              Dealer onboarding →
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="h-44 animate-pulse rounded-2xl border border-[#D9DFCE] bg-white" />
+              <div className="h-44 animate-pulse rounded-2xl border border-[#D9DFCE] bg-white" />
+            </div>
+          ) : error ? (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+              {error}
+            </div>
+          ) : sortedShops.length === 0 ? (
+            <div className="mt-4 grid gap-5 lg:grid-cols-12">
+              {/* Primary Empty State & Shop Registration CTA */}
+              <div className="rounded-2xl border border-[#D9DFCE] bg-white p-7 lg:col-span-7">
+                <Storefront size={32} className="text-[#183B29]" />
+                <h3 className="mt-3 text-xl font-bold text-[#101810]">
+                  No registered dealers in {district === 'All' ? 'Bihar' : district} yet
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#101810]/75">
+                  FasalRakshak AI never invents dealer names, phone numbers, stock availability, or
+                  prices. When local agricultural input shops register, their verified district
+                  location, product stock, and enquiry inbox appear here automatically.
+                </p>
+
+                <div className="mt-5 grid gap-3 border-t border-[#D9DFCE] pt-5 sm:grid-cols-3 text-xs">
+                  <div>
+                    <div className="font-semibold text-[#183B29]">1. Dealer Registers</div>
+                    <p className="mt-0.5 text-[#101810]/70">
+                      Shopkeeper lists block, address, and live stock status.
+                    </p>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[#183B29]">2. Farmer Enquires</div>
+                    <p className="mt-0.5 text-[#101810]/70">
+                      Share crop or diagnosis note only with explicit consent.
+                    </p>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[#183B29]">3. Pickup Quote</div>
+                    <p className="mt-0.5 text-[#101810]/70">
+                      Shopkeeper confirms price and pickup instructions.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    to="/signup?role=shopkeeper"
+                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#D4F45B] px-5 py-2.5 text-sm font-semibold text-[#101810] hover:bg-[#c8eb43]"
+                  >
+                    Register Your Agricultural Shop
+                  </Link>
+                  <a
+                    href={mapsFallbackUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D9DFCE] px-5 py-2.5 text-sm font-semibold text-[#183B29] hover:bg-[#F5F5ED]"
+                  >
+                    <span>Search Google Maps</span>
+                    <ArrowSquareOut size={15} />
+                  </a>
+                </div>
+              </div>
+
+              {/* District-based Expert/KVK Fallback */}
+              <div className="rounded-2xl bg-[#183B29] p-7 text-[#F5F5ED] lg:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#D4F45B]">
+                  Verified District KVK Fallback ({activeDistrictName})
+                </p>
+                <h3 className="mt-2 text-xl font-bold text-white">{nearestKvk.name}</h3>
+                <p className="mt-1 text-xs font-medium text-[#D4F45B]">{uniInfo.university}</p>
+                <p className="mt-3 text-xs leading-relaxed text-[#F5F5ED]/85">
+                  {nearestKvk.address}
+                </p>
+                <p className="mt-2 text-xs text-[#F5F5ED]/80">{nearestKvk.helplineNote}</p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <Link
+                    to={`/experts?district=${encodeURIComponent(activeDistrictName)}`}
+                    className="inline-flex min-h-[40px] items-center rounded-full bg-[#D4F45B] px-4 py-2 text-xs font-semibold text-[#101810]"
+                  >
+                    Open KVK Directory
+                  </Link>
+                  <a
+                    href={uniInfo.kvkPortalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white"
+                  >
+                    <span>ICAR KVK Portal</span>
+                    <ArrowSquareOut size={13} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {sortedShops.map((shop) => {
+                const products = shop.shop_products ?? [];
+                const inStockCount = products.filter((p) => p.stock_status !== 'out_of_stock').length;
+                const distanceKm = userCoords
+                  ? haversineKm(userCoords[0], userCoords[1], shop.lat, shop.lng)
+                  : null;
+
+                return (
+                  <article
+                    key={shop.id}
+                    className="flex flex-col justify-between rounded-2xl border border-[#D9DFCE] bg-white p-5"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-lg font-bold text-[#101810]">{shop.shop_name}</h3>
+                          <p className="text-xs font-medium text-[#183B29]">
+                            {shop.shop_type.replace('_', ' ')} · {shop.block}, {shop.district}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {shop.is_demo && (
+                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950">
+                              Fictional Demo
+                            </span>
+                          )}
+                          {shop.is_verified ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#D4F45B] px-2.5 py-0.5 text-[11px] font-semibold text-[#101810]">
+                              <CheckCircle size={12} weight="fill" />
+                              Verified
+                            </span>
+                          ) : (
+                            <span className="rounded-full border border-[#D9DFCE] bg-[#F5F5ED] px-2.5 py-0.5 text-[11px] font-medium text-[#101810]/75">
+                              Self-registered
+                            </span>
+                          )}
+                        </div>
                       </div>
+
+                      <p className="mt-3 flex items-start gap-1.5 text-xs text-[#101810]/80">
+                        <MapPin size={15} className="mt-0.5 shrink-0 text-[#183B29]" />
+                        <span>
+                          {shop.address}
+                          {distanceKm !== null && ` (${distanceKm.toFixed(1)} km away)`}
+                        </span>
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[#101810]/80">
+                        <Phone size={15} className="shrink-0 text-[#183B29]" />
+                        <span>{shop.phone}</span>
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#183B29]">
+                        <Package size={15} className="shrink-0" />
+                        <span>{inStockCount} listed product(s) currently available</span>
+                      </p>
                     </div>
 
-                    <p className="mt-3 flex items-start gap-1.5 text-xs text-[#202820]/80">
-                      <MapPin size={15} className="mt-0.5 shrink-0 text-[#647D42]" />
-                      <span>
-                        {shop.address}
-                        {distanceKm !== null && ` (${distanceKm.toFixed(1)} km away)`}
-                      </span>
-                    </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#202820]/80">
-                      <Phone size={15} className="shrink-0 text-[#647D42]" />
-                      <span>{shop.phone}</span>
-                    </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#183B29]">
-                      <Package size={15} className="shrink-0 text-[#647D42]" />
-                      <span>{inStockCount} listed product(s) currently available</span>
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#D5DEC6] pt-3">
-                    <Link
-                      to={`/shops/${shop.id}${shopDetailQuery}`}
-                      className="inline-flex min-h-[40px] items-center rounded-md bg-[#183B29] px-3.5 py-2 text-xs font-semibold text-[#F7F5EC] hover:bg-[#23523A]"
-                    >
-                      View Products & Send Enquiry
-                    </Link>
-                    <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-[#D5DEC6] px-3 py-2 text-xs font-semibold text-[#183B29] hover:bg-[#F7F5EC]"
-                    >
-                      <span>Directions</span>
-                      <ArrowSquareOut size={14} />
-                    </a>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#D9DFCE] pt-3">
+                      <Link
+                        to={`/shops/${shop.id}${shopDetailQuery}`}
+                        className="inline-flex min-h-[40px] items-center rounded-full bg-[#183B29] px-4 py-2 text-xs font-semibold text-white hover:bg-[#101810]"
+                      >
+                        View Stock & Send Enquiry
+                      </Link>
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#D9DFCE] px-3.5 py-2 text-xs font-semibold text-[#183B29] hover:bg-[#F5F5ED]"
+                      >
+                        <span>Directions</span>
+                        <ArrowSquareOut size={14} />
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

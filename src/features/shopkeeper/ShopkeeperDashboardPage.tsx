@@ -12,6 +12,7 @@ import {
 } from '../../services/database/records';
 import { useAuth } from '../auth/AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner, StatusPill } from '../../components/ui/Primitives';
 import type {
   EnquiryStatus,
   ProductCategory,
@@ -232,31 +233,23 @@ export function ShopkeeperDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D5DEC6] pb-5">
-        <div className="flex items-center gap-3">
-          <Storefront size={32} className="text-[#183B29]" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-              Shopkeeper Console
-            </p>
-            <h1 className="text-2xl font-bold text-[#183B29]">
-              {shop ? shop.shop_name : 'Set Up Your Agricultural Shop Profile'}
-            </h1>
-          </div>
-        </div>
-        {shop && (
-          <span
-            className={`rounded px-3 py-1 text-xs font-semibold ${
-              shop.is_verified
-                ? 'bg-[#DDE8C9] text-[#183B29]'
-                : 'border border-[#D5DEC6] bg-white text-[#202820]/80'
-            }`}
-          >
-            {shop.is_verified ? 'Verified Dealer' : 'Self-Registered (Verification Pending)'}
-          </span>
-        )}
-      </div>
+    <div>
+      <PageBanner
+        eyebrow="Shopkeeper Console"
+        title={shop ? shop.shop_name : 'Set Up Your Agricultural Shop Profile'}
+        description="Manage your Bihar shop location, product stock availability, and incoming farmer enquiries."
+        actions={
+          shop ? (
+            <StatusPill tone={shop.is_verified ? 'lime' : 'neutral'}>
+              <Storefront size={14} />
+              <span>
+                {shop.is_verified ? 'Verified Dealer' : 'Self-Registered (Verification Pending)'}
+              </span>
+            </StatusPill>
+          ) : undefined
+        }
+      />
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
@@ -736,6 +729,7 @@ export function ShopkeeperDashboardPage() {
             )}
           </section>
         </div>
+      </div>
       </div>
     </div>
   );

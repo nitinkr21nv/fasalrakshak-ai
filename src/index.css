@@ -3,12 +3,12 @@
 
 @layer base {
   :root {
-    --fr-forest: #183B29;
-    --fr-olive: #647D42;
-    --fr-sage: #DDE8C9;
-    --fr-cream: #F7F5EC;
-    --fr-ink: #202820;
-    --fr-border: #D5DEC6;
+    --fr-dark-forest: #101810;
+    --fr-deep-green: #183B29;
+    --fr-lime: #D4F45B;
+    --fr-off-white: #F5F5ED;
+    --fr-white: #FFFFFF;
+    --fr-border: #D9DFCE;
   }
 
   html {
@@ -17,15 +17,15 @@
 
   body {
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #F7F5EC;
-    color: #202820;
+    background-color: #F5F5ED;
+    color: #101810;
     text-wrap: pretty;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   code,
@@ -38,7 +38,25 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.fr-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fr-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fr-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

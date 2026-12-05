@@ -46,6 +46,7 @@ import { saveCropReport } from '../../services/database/records';
 import { useAuth } from '../auth/AuthContext';
 import { useNetworkAndData } from '../../hooks/useNetworkAndData';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { PageBanner, StatusPill } from '../../components/ui/Primitives';
 import type {
   FarmerFieldContext,
   GrowthStage,
@@ -417,23 +418,13 @@ export function DiagnosePage() {
   }, [district, canRecommendSuppliers, recommendation, singleResult?.crop, selectedCrop]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Page Title */}
-      <div className="border-b border-[#D5DEC6] pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#647D42]">
-          Step-by-Step Guided Crop Doctor
-        </p>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-[#183B29]">
-              Screen Your Crop Privately
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[#202820]/80">
-              No login required. Photos stay on your device while calibrated ONNX vision and Bihar
-              agronomic rules prepare safe next steps.
-            </p>
-          </div>
-          <div className="inline-flex rounded-md border border-[#D5DEC6] bg-white p-1 text-xs font-semibold">
+    <div>
+      <PageBanner
+        eyebrow="Step-by-Step Guided Crop Doctor"
+        title="Screen Your Crop Privately"
+        description="No login required. Photos stay on your device while calibrated ONNX vision and Bihar agronomic rules prepare safe next steps."
+        actions={
+          <div className="inline-flex rounded-full border border-white/15 bg-white/10 p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -441,8 +432,8 @@ export function DiagnosePage() {
                 setImages((prev) => prev.slice(0, 1));
                 resetScreeningState();
               }}
-              className={`rounded px-3 py-1.5 cursor-pointer ${
-                mode === 'single' ? 'bg-[#183B29] text-[#F7F5EC]' : 'text-[#183B29]'
+              className={`rounded-full px-3.5 py-1.5 cursor-pointer ${
+                mode === 'single' ? 'bg-[#D4F45B] text-[#101810]' : 'text-[#F5F5ED]'
               }`}
             >
               Single Photo
@@ -453,17 +444,18 @@ export function DiagnosePage() {
                 setMode('whole_plant');
                 resetScreeningState();
               }}
-              className={`rounded px-3 py-1.5 cursor-pointer ${
-                mode === 'whole_plant' ? 'bg-[#183B29] text-[#F7F5EC]' : 'text-[#183B29]'
+              className={`rounded-full px-3.5 py-1.5 cursor-pointer ${
+                mode === 'whole_plant' ? 'bg-[#D4F45B] text-[#101810]' : 'text-[#F5F5ED]'
               }`}
             >
               Whole Plant (up to 6)
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Guided Steps 1–3 */}
         <div className="space-y-6 lg:col-span-5">
           {/* Step 1: Crop & Plant Part */}
@@ -819,7 +811,7 @@ export function DiagnosePage() {
             type="button"
             disabled={isRunning}
             onClick={handleRunScreening}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#183B29] px-5 py-3 text-base font-semibold text-[#F7F5EC] transition-colors fr-ease duration-200 hover:bg-[#23523A] disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#D4F45B] px-6 py-3 text-base font-semibold text-[#101810] transition-transform fr-ease duration-200 hover:bg-[#c8eb43] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {isRunning ? (
               <>
@@ -899,14 +891,16 @@ export function DiagnosePage() {
                     <span className="font-mono-data shrink-0 whitespace-nowrap rounded bg-[#DDE8C9] px-2 py-0.5 text-xs font-semibold text-[#183B29]">
                       Step 4
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                        singleResult?.status === 'success' && singleResult.isHealthy
-                          ? 'bg-[#DDE8C9] text-[#183B29]'
-                          : singleResult?.status === 'success'
-                            ? 'bg-red-100 text-red-900'
-                            : 'bg-amber-100 text-amber-900'
-                      }`}
+                    <StatusPill
+                      tone={
+                        !isAiSupported
+                          ? 'caution'
+                          : singleResult?.status === 'success' && singleResult.isHealthy
+                            ? 'lime'
+                            : singleResult?.status === 'success'
+                              ? 'danger'
+                              : 'caution'
+                      }
                     >
                       {singleResult?.status === 'success' && singleResult.isHealthy ? (
                         <CheckCircle size={14} weight="fill" />
@@ -924,7 +918,7 @@ export function DiagnosePage() {
                               ? 'Uncertain — Abstained Below 80%'
                               : 'Unknown / Out-of-Distribution Photo'}
                       </span>
-                    </span>
+                    </StatusPill>
                   </div>
 
                   {singleResult && (
@@ -1261,6 +1255,7 @@ export function DiagnosePage() {
             </section>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
