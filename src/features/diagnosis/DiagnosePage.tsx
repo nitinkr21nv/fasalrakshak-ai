@@ -455,6 +455,13 @@ export function DiagnosePage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="sr-only" aria-live="polite" role="status">
+          {isRunning
+            ? 'Running on-device crop screening.'
+            : recommendation
+              ? `Screening complete: ${recommendation.headline}`
+              : ''}
+        </div>
         <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Guided Steps 1–3 */}
         <div className="space-y-6 lg:col-span-5">
@@ -809,7 +816,7 @@ export function DiagnosePage() {
 
           <button
             type="button"
-            disabled={isRunning}
+            disabled={isRunning || loadingSampleId !== null}
             onClick={handleRunScreening}
             className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#D4F45B] px-6 py-3 text-base font-semibold text-[#101810] transition-transform fr-ease duration-200 hover:bg-[#c8eb43] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >

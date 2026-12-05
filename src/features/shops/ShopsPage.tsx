@@ -75,6 +75,7 @@ export function ShopsPage() {
   const [error, setError] = useState<string | null>(null);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
   const [locNotice, setLocNotice] = useState<string | null>(null);
+  const [showDemoPreview, setShowDemoPreview] = useState<boolean>(false);
 
   const activeDistrictName = district === 'All' ? 'Patna' : district;
   const nearestKvk = findNearestKvk(activeDistrictName);
@@ -322,13 +323,50 @@ export function ShopsPage() {
                   <a
                     href={mapsFallbackUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D9DFCE] px-5 py-2.5 text-sm font-semibold text-[#183B29] hover:bg-[#F5F5ED]"
                   >
                     <span>Search Google Maps</span>
                     <ArrowSquareOut size={15} />
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => setShowDemoPreview((prev) => !prev)}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer"
+                  >
+                    {showDemoPreview ? 'Hide Fictional Demo Walkthrough' : 'Preview Fictional Demo Workflow'}
+                  </button>
                 </div>
+
+                {showDemoPreview && (
+                  <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50/70 p-4 text-xs text-[#101810]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-amber-950">
+                        Fictional Demo Walkthrough — Not a Real Business
+                      </span>
+                      <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-950">
+                        Sample Only
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[#101810]/80">
+                      Illustrates how registered dealers and farmers interact once onboarded:
+                    </p>
+                    <ol className="mt-2 list-decimal space-y-1 pl-4 text-[#101810]/85">
+                      <li>
+                        <strong>Fictional Dealer Card:</strong> Sample Agro Store (Block Demo,
+                        {` ${activeDistrictName}`}) lists sample stock status without verified badge.
+                      </li>
+                      <li>
+                        <strong>Consent-Gated Enquiry:</strong> Farmer selects an item and opts in
+                        to attach crop screening context.
+                      </li>
+                      <li>
+                        <strong>Shopkeeper Quote & Pickup:</strong> Dealer replies with availability,
+                        indicative price, and counter collection hours.
+                      </li>
+                    </ol>
+                  </div>
+                )}
               </div>
 
               {/* District-based Expert/KVK Fallback */}

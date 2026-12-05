@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { computeNextRecoveryStatus } from './recoveryHelpers';
 import { listGuestReports, type LocalGuestReport } from '../storage/localReports';
 import type {
   CropReportRecord,
@@ -289,12 +290,7 @@ export async function createRecoveryLog(payload: {
     .single();
   if (error) throw new Error(error.message);
 
-  const nextStatus: RecoveryStatus =
-    payload.trend === 'worsening'
-      ? 'escalated'
-      : payload.trend === 'improving'
-        ? 'improving'
-        : 'active';
+  const nextStatus: RecoveryStatus = computeNextRecoveryStatus(payload.trend);
   await updateCropReportRecoveryStatus(payload.report_id, payload.farmer_id, nextStatus);
 
   return data as RecoveryLogRecord;

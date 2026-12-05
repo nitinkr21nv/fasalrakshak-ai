@@ -129,6 +129,148 @@ function buildContextQuestions(
   return questions;
 }
 
+function applyFollowUpModifiers(params: {
+  answers: Record<string, string>;
+  immediateActions: string[];
+  safetyWarnings: string[];
+  urgencyLevel: AssistantRecommendation['urgencyLevel'];
+  treatments: AgronomicEntry['treatments'];
+}): {
+  urgencyLevel: AssistantRecommendation['urgencyLevel'];
+  treatments: AgronomicEntry['treatments'];
+} {
+  const { answers, immediateActions, safetyWarnings } = params;
+  let urgencyLevel = params.urgencyLevel;
+  let treatments = [...params.treatments];
+
+  // Rice Bacterial Leaf Blight ooze & urea checks
+  if (answers.ooze_check === 'yes_ooze') {
+    immediateActions.unshift(
+      'Milky bacterial ooze confirmed: keep field drained for 3 days and block water runoff into healthy plots.',
+    );
+    urgencyLevel = 'prompt_action';
+  } else if (answers.ooze_check === 'no_ooze') {
+    immediateActions.unshift(
+      'No bacterial ooze observed: check for fertilizer burn, water stress, or zinc deficiency before purchasing bactericides.',
+    );
+    treatments = treatments.filter((t) => t.category !== 'chemical_safe');
+  }
+
+  if (answers.urea_recent === 'yes_urea') {
+    safetyWarnings.unshift(
+      'Recent urea application noted: pause all nitrogen top-dressing for 14 days to slow bacterial or blast spread.',
+    );
+  }
+
+  // Rice Blast neck check
+  if (answers.neck_check === 'neck_yes') {
+    urgencyLevel = 'expert_escalation';
+    immediateActions.unshift(
+      'Panicle neck darkening reported: prioritize immediate field verification with your district KVK before grain loss escalates.',
+    );
+  }
+
+  // Rice Brown Spot zinc check
+  if (answers.soil_zinc === 'zinc_no') {
+    immediateActions.unshift(
+      'No basal zinc reported: prioritize soil-test-guided Zinc Sulphate (ZnSO4 @ 25 kg/ha) correction per BAU Sabour paddy guidance.',
+    );
+  }
+
+  // Wheat rust dust & flag leaf checks
+  if (answers.powder_rub === 'yes_dust') {
+    immediateActions.unshift(
+      'Powdery rust spores confirmed: spot-treat affected pockets immediately and avoid walking from infected rows into clean rows.',
+    );
+    urgencyLevel = 'prompt_action';
+  } else if (answers.powder_rub === 'no_dust') {
+    immediateActions.unshift(
+      'No rust powder rubs off: verify soil moisture, cold frost injury, or nitrogen deficiency at your KVK before spraying fungicides.',
+    );
+    treatments = treatments.filter((t) => t.category !== 'chemical_safe');
+  }
+
+  if (answers.flag_leaf === 'flag_yes' || answers.cob_leaf === 'cob_yes') {
+    urgencyLevel = 'expert_escalation';
+    immediateActions.unshift(
+      'Upper yield-bearing leaves are affected: escalate promptly to KVK or licensed agronomist to protect grain filling.',
+    );
+  }
+
+  // Maize Fall Armyworm whorl frass check
+  if (answers.whorl_frass === 'yes_frass') {
+    immediateActions.unshift(
+      'Fresh whorl frass confirmed: direct Neem / bio-pesticide or KVK-verified whorl treatment straight into the central funnel.',
+    );
+    urgencyLevel = 'prompt_action';
+  }
+
+  // Potato Late Blight underside sporulation check
+  if (answers.white_fuzz === 'yes_white') {
+    immediateActions.unshift(
+      'White underside sporulation confirms active Late Blight risk: act today during dry afternoon hours and halt irrigation.',
+    );
+    urgencyLevel = 'expert_escalation';
+  } else if (answers.white_fuzz === 'concentric') {
+    immediateActions.unshift(
+      'Dry concentric target rings suggest Early Blight pattern rather than Late Blight; focus on lower-leaf sanitation and balanced potash.',
+    );
+  }
+
+  // Uncertain conformal set visual clue narrowing
+  if (answers.conformal_visual_check === 'water_soaked_wet') {
+    immediateActions.unshift(
+      'Water-soaked symptoms reported: halt irrigation immediately and take a fresh sample in a paper bag to your district KVK.',
+    );
+    urgencyLevel = 'expert_escalation';
+  } else if (answers.conformal_visual_check === 'dry_rings_spots') {
+    immediateActions.unshift(
+      'Dry ringed spots reported: prune lower severely spotted leaves and monitor spread across 10 neighbouring plants over 48 hours.',
+    );
+  } else if (answers.conformal_visual_check === 'powder_or_insects') {
+    immediateActions.unshift(
+      'Powder or insect activity reported: inspect leaf undersides with a magnifier or KVK advisor before choosing sulphur vs neem oil.',
+    );
+  }
+
+  // Unknown image lighting follow-up
+  if (answers.retake_lighting === 'far_or_blurry') {
+    immediateActions.unshift(
+      'Retake tip: hold the camera 15–20 cm from a single leaf over plain paper in shaded daylight and tap to focus.',
+    );
+  } else if (answers.retake_lighting === 'clear_closeup') {
+    urgencyLevel = 'expert_escalation';
+    immediateActions.unshift(
+      'Clear close-up still rejected as out-of-distribution: this symptom may be outside the 133 trained classes—consult your KVK clinic.',
+    );
+  }
+
+  // Pre-harvest days check
+  if (answers.days_to_harvest === 'under_7_days') {
+    treatments = treatments.filter((t) => t.category !== 'chemical_safe');
+    safetyWarnings.unshift(
+      'HARVEST WITHIN 7 DAYS: Zero synthetic chemical sprays permitted. Harvest mature produce early and remove infected residue.',
+    );
+  }
+
+  // Litchi unsupported crop symptom selection
+  if (answers.litchi_symptom === 'velvet_leaves') {
+    immediateActions.unshift(
+      'Velvety brown underside patches indicate Litchi Erinose Mite: prune and burn infested curling shoots before flushing.',
+    );
+  } else if (answers.litchi_symptom === 'fruit_borer') {
+    immediateActions.unshift(
+      'Stalk pinholes indicate Litchi Fruit Borer: collect and bury fallen infested fruits away from orchard trees.',
+    );
+  } else if (answers.litchi_symptom === 'fruit_crack') {
+    immediateActions.unshift(
+      'Fruit cracking indicates moisture/boron stress: maintain light regular orchard irrigation and consult KVK Saraiya for foliar boron timing.',
+    );
+  }
+
+  return { urgencyLevel, treatments };
+}
+
 export function buildContextualRecommendation(params: {
   context: FarmerFieldContext;
   singleResult: SingleScreeningResult | null;
@@ -137,12 +279,22 @@ export function buildContextualRecommendation(params: {
   const { context, singleResult, plantResult } = params;
   const cropOption = getCropOption(context.selectedCrop);
   const nearestKvk = findNearestKvk(context.district);
+  const answers = context.followUpAnswers || {};
 
   // 1. Unsupported Bihar crop branch (never fabricate AI disease labels)
   if (cropOption && !cropOption.aiSupported) {
     const entry =
       UNSUPPORTED_CROP_GUIDANCE[cropOption.id] ??
       genericSupportedFallback(cropOption.label, 'Crop Health Advisory', false);
+    const immediateActions = [...entry.immediateActions];
+    const safetyWarnings = [...entry.safetyWarnings];
+    const mod = applyFollowUpModifiers({
+      answers,
+      immediateActions,
+      safetyWarnings,
+      urgencyLevel: context.spread === 'widespread' ? 'expert_escalation' : 'prompt_action',
+      treatments: entry.treatments,
+    });
 
     return {
       headline: entry.conditionLabel,
@@ -151,12 +303,12 @@ export function buildContextualRecommendation(params: {
         'Knowledge-based guidance mode: this crop is outside the 26 crops trained in Sarox Plangton 2.0.',
       severityNotice:
         'Field spread is based on your reported observation, not visual model confidence.',
-      urgencyLevel: context.spread === 'widespread' ? 'expert_escalation' : 'prompt_action',
+      urgencyLevel: mod.urgencyLevel,
       followUpQuestions: buildContextQuestions(context, null, entry.followUpQuestions),
-      immediateActions: entry.immediateActions,
-      treatmentOptions: entry.treatments,
+      immediateActions,
+      treatmentOptions: mod.treatments,
       preventiveMeasures: entry.preventiveMeasures,
-      safetyWarnings: entry.safetyWarnings,
+      safetyWarnings,
       escalation: {
         required: true,
         reason: `Because ${cropOption.label} is outside the on-device vision model, confirm visual samples with ${nearestKvk.name}.`,
@@ -170,7 +322,7 @@ export function buildContextualRecommendation(params: {
     };
   }
 
-  // 2. Whole-plant inconsistent or unknown branch
+  // 2. Whole-plant inconsistent branch
   if (plantResult && plantResult.status === 'inconsistent') {
     return {
       headline: 'Photos Appear From Different Crops',
@@ -199,6 +351,19 @@ export function buildContextualRecommendation(params: {
 
   // 3. Energy OOD / Unknown image branch
   if (!singleResult || singleResult.status === 'unknown') {
+    const immediateActions = [
+      'Place a single affected leaf or fruit against a plain background in bright indirect daylight.',
+      'Fill 60–80% of the frame with the symptomatic area and keep the camera steady.',
+    ];
+    const safetyWarnings = ['Do not purchase or apply pesticides without confirming the crop condition.'];
+    const mod = applyFollowUpModifiers({
+      answers,
+      immediateActions,
+      safetyWarnings,
+      urgencyLevel: 'monitor',
+      treatments: [],
+    });
+
     return {
       headline: 'Photo Not Recognized as a Trained Plant Part',
       interpretation:
@@ -208,15 +373,12 @@ export function buildContextualRecommendation(params: {
         ? `Energy score ${singleResult.energy} exceeded the OOD cutoff (-9.725).`
         : 'Awaiting a valid crop photo.',
       severityNotice: 'Confidence or energy rejection never implies the field is healthy or safe.',
-      urgencyLevel: 'monitor',
+      urgencyLevel: mod.urgencyLevel,
       followUpQuestions: buildContextQuestions(context, singleResult, []),
-      immediateActions: [
-        'Place a single affected leaf or fruit against a plain background in bright indirect daylight.',
-        'Fill 60–80% of the frame with the symptomatic area and keep the camera steady.',
-      ],
+      immediateActions,
       treatmentOptions: [],
       preventiveMeasures: [],
-      safetyWarnings: ['Do not purchase or apply pesticides without confirming the crop condition.'],
+      safetyWarnings,
       escalation: {
         required: true,
         reason: `If repeated clear photos still return Unknown, take a fresh sample to ${nearestKvk.name}.`,
@@ -231,6 +393,30 @@ export function buildContextualRecommendation(params: {
   if (singleResult.status === 'uncertain') {
     const topAlt = singleResult.possibleConditions95[0] ?? singleResult.topPredictions[0];
     const conformalLabels = singleResult.possibleConditions95.map((c) => c.displayName);
+    const immediateActions = [
+      'Answer the field check questions below and retake a sharper close-up of a single lesion.',
+      'Apply safe cultural hygiene first: remove badly damaged leaves and check field drainage.',
+    ];
+    const safetyWarnings = [
+      'Spraying the wrong chemical wastes money and can worsen fungal or bacterial outbreaks.',
+    ];
+    const baseTreatments: AgronomicEntry['treatments'] = [
+      {
+        category: 'cultural_ipm',
+        title: 'Hold Chemical Sprays Until Verified',
+        activeIngredient: 'Field sanitation + diagnostic confirmation',
+        dosageNote: 'Do not apply targeted fungicides/bactericides while visual certainty is below 80%.',
+        timingNote: 'Verify with KVK or re-screen a clearer photo today.',
+        sourceRef: 'FasalRakshak Calibrated Abstention Guardrail',
+      },
+    ];
+    const mod = applyFollowUpModifiers({
+      answers,
+      immediateActions,
+      safetyWarnings,
+      urgencyLevel: context.spread === 'widespread' ? 'expert_escalation' : 'monitor',
+      treatments: baseTreatments,
+    });
 
     return {
       headline: 'Uncertain Visual Match — Verify Before Treating',
@@ -240,28 +426,14 @@ export function buildContextualRecommendation(params: {
       confidenceNote: `Abstention protects against false sprays; conformal set contains ${singleResult.possibleConditions95.length} candidate(s).`,
       severityNotice:
         'Classification confidence measures visual ambiguity, NOT how severe the disease is in your field.',
-      urgencyLevel: context.spread === 'widespread' ? 'expert_escalation' : 'monitor',
+      urgencyLevel: mod.urgencyLevel,
       followUpQuestions: buildContextQuestions(context, singleResult, []),
-      immediateActions: [
-        'Answer the field check questions below and retake a sharper close-up of a single lesion.',
-        'Apply safe cultural hygiene first: remove badly damaged leaves and check field drainage.',
-      ],
-      treatmentOptions: [
-        {
-          category: 'cultural_ipm',
-          title: 'Hold Chemical Sprays Until Verified',
-          activeIngredient: 'Field sanitation + diagnostic confirmation',
-          dosageNote: 'Do not apply targeted fungicides/bactericides while visual certainty is below 80%.',
-          timingNote: 'Verify with KVK or re-screen a clearer photo today.',
-          sourceRef: 'FasalRakshak Calibrated Abstention Guardrail',
-        },
-      ],
+      immediateActions,
+      treatmentOptions: mod.treatments,
       preventiveMeasures: [
         'Avoid nitrogen excess and inspect nearby rows for symptom progression.',
       ],
-      safetyWarnings: [
-        'Spraying the wrong chemical wastes money and can worsen fungal or bacterial outbreaks.',
-      ],
+      safetyWarnings,
       escalation: {
         required: true,
         reason: `Calibrated confidence is below 80%; share this screening and conformal list with ${nearestKvk.name}.`,
@@ -307,7 +479,9 @@ export function buildContextualRecommendation(params: {
   }
 
   // Pre-harvest safety guardrail
+  let treatments = [...entry.treatments];
   if (context.growthStage === 'pre_harvest') {
+    treatments = treatments.filter((t) => t.category !== 'chemical_safe');
     safetyWarnings.unshift(
       'PRE-HARVEST WARNING: Your crop is near harvest. Do NOT spray synthetic pesticides unless the product Pre-Harvest Interval (PHI) strictly fits your harvest date.',
     );
@@ -330,13 +504,13 @@ export function buildContextualRecommendation(params: {
     urgencyLevel = 'expert_escalation';
   }
 
-  // Contextual follow-up adjustments
-  if (context.followUpAnswers['neck_check'] === 'neck_yes') {
-    urgencyLevel = 'expert_escalation';
-    immediateActions.unshift(
-      'Panicle neck darkening reported: prioritize immediate field check with KVK/dealer to prevent chaffy panicles.',
-    );
-  }
+  const mod = applyFollowUpModifiers({
+    answers,
+    immediateActions,
+    safetyWarnings,
+    urgencyLevel,
+    treatments,
+  });
 
   return {
     headline: entry.conditionLabel,
@@ -344,21 +518,18 @@ export function buildContextualRecommendation(params: {
     confidenceNote: `Calibrated probability ${(singleResult.confidence * 100).toFixed(1)}% (95% conformal set size: ${singleResult.possibleConditions95.length}).`,
     severityNotice:
       'Note: Model confidence shows visual match certainty, NOT field severity. Severity depends on your reported spread and plant stage.',
-    urgencyLevel,
+    urgencyLevel: mod.urgencyLevel,
     followUpQuestions: buildContextQuestions(context, singleResult, entry.followUpQuestions),
     immediateActions,
-    treatmentOptions:
-      context.growthStage === 'pre_harvest'
-        ? entry.treatments.filter((t) => t.category !== 'chemical_safe')
-        : entry.treatments,
+    treatmentOptions: mod.treatments,
     preventiveMeasures: entry.preventiveMeasures,
     safetyWarnings,
     escalation: {
-      required: escalateRequired,
+      required: escalateRequired || mod.urgencyLevel === 'expert_escalation',
       reason: hasLowTrust
         ? `Low-trust training class (${singleResult.lowTrustReason}) requires expert verification at ${nearestKvk.name}.`
-        : escalateRequired
-          ? `Widespread/persistent or soil/viral risk detected; consult ${nearestKvk.name} before major input spend.`
+        : escalateRequired || mod.urgencyLevel === 'expert_escalation'
+          ? `Widespread/persistent or escalated field risk detected; consult ${nearestKvk.name} before major input spend.`
           : `Optional expert backup available at ${nearestKvk.name}.`,
       recommendedCenter: `${nearestKvk.name} (${nearestKvk.address})`,
     },
