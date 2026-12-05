@@ -1,0 +1,22 @@
+# Model & Data Attribution
+
+## Pretrained Vision Model
+
+- **Model:** [Sarox AgriDetector / Sarox Plangton 2.0](https://huggingface.co/sarang-sketch/sarox-agriDetect)
+- **Author:** `sarang-sketch`
+- **Pinned Revision:** `de3c41680441e3a4ba2be7398a338a87fc976e16`
+- **Architecture:** `timm/repvit_m0_9.dist_450e_in1k` (RepViT-M0.9, 4.77M parameters, FP32 ONNX opset 20)
+- **Model Weights & Reference Inference Code License:** **Apache License 2.0**
+
+## Training Dataset Licensing Limitations
+
+As disclosed in the upstream `sarox-agriDetect` model card, the 133-class weights were trained on 22 public Kaggle datasets (including `paddy-doctor` CC0, `wheat-plant-diseases` CC0, `plantdoc-dataset` CC0, `potato-disease-leaf-datasetpld` ODbL, `mango-leaf-disease-dataset` CC BY 4.0, `banana-disease-recognition-dataset` CC BY 4.0, `bananalsd` CC BY-SA 4.0, `caltech-101` CC0, `soil-environment-analysis-dataset` MIT, `describable-textures-dataset-dtd` MIT, and `emmarex/plantdisease` PlantVillage whose Kaggle copy states no explicit license).
+
+- Commercial deployment requires independent review of upstream training dataset licenses.
+- FasalRakshak AI uses the model solely as a non-commercial educational and screening assistant, never claiming medical/diagnostic certainty or fabricating treatment efficacy.
+
+## Agronomic Guidance Sources
+
+- Indian Council of Agricultural Research (ICAR) crop protection advisories.
+- Bihar Agricultural University (BAU), Sabour — Package of Practices & KVK advisories.
+- Dr. Rajendra Prasad Central Agricultural University (RPCAU), Pusa.

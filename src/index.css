@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #f0fdf4;
+    color: #0f172a;
+  }
+
+  code,
+  .font-mono-data {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}

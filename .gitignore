@@ -6,6 +6,7 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+*.tsbuildinfo
 
 # Environment & secrets
 .env
@@ -15,6 +16,7 @@ dist-ssr/
 # Model weights & large binary assets (NEVER commit to GitHub)
 models/
 public/models/
+public/ort/
 *.onnx
 *.onnx.data
 *.ort
