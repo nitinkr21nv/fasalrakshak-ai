@@ -1,4 +1,4 @@
-# Model & Data Attribution
+# Model, Imagery & Data Attribution
 
 ## Pretrained Vision Model
 
@@ -7,6 +7,13 @@
 - **Pinned Revision:** `de3c41680441e3a4ba2be7398a338a87fc976e16`
 - **Architecture:** `timm/repvit_m0_9.dist_450e_in1k` (RepViT-M0.9, 4.77M parameters, FP32 ONNX opset 20)
 - **Model Weights & Reference Inference Code License:** **Apache License 2.0**
+
+### Sample Crop Photographs (`public/samples/`)
+- `sugarcane-red-rot.jpg`, `chilli-healthy.jpg`, `chilli-anthracnose.jpg`: Sourced from the Apache-2.0 [Sarox AgriDetector Space](https://huggingface.co/spaces/sarang-sketch/sarox-agriDetect) (`examples/`), derived from CC0 Kaggle agricultural datasets (`nirmalsankalana/sugarcane-leaf-disease-dataset` CC0 and `prudhvi143413s/anthracnose-disease-in-chilli-mobile-captured` CC0).
+
+## Agricultural Photography (`public/images/`)
+- `bihar-gaya-field.webp`: [File:Lebura village, gaya.jpg](https://commons.wikimedia.org/wiki/File:Lebura_village,_gaya.jpg) via Wikimedia Commons — **CC0 1.0 Public Domain Dedication**.
+- `paddy-crop-rows.webp`: [File:Paddy fields, rice plants, agriculture fields of Ramanathapuram, rameshwaram, tamilnadu, india.jpg](https://commons.wikimedia.org/wiki/File:Paddy_fields,_rice_plants,_agriculture_fields_of_Ramanathapuram,_rameshwaram,_tamilnadu,_india.jpg) via Wikimedia Commons — **CC BY 4.0**.
 
 ## Training Dataset Licensing Limitations
 
